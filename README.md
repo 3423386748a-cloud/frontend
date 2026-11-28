@@ -177,3 +177,95 @@ frontend/
 1. **禁止在 `static/css-v2/bundle.css` 中新增任何 `!important`**（主线自动化测试会严格校验 `!important` 数量，新增会导致合入失败）；
 2. **保留原有 DOM `id` 与全局挂载点**（例如 `#pe-rules-form`、`#pe-print-report-btn`、`#class-leaves-list`、`#rc-form`、`#pe-leave-form`、`#pe-retro-banner`、`window.renderClassGovernance`）；
 3. 改动完成后，仅将修改过的 `static/` 下对应文件（如 `attendance.js`、`app.js`、`index.html`、`css-v2/bundle.css`）打包发回即可，由架构侧统一跑通自动化测试后合入上线。
+
+---
+
+## 五、2026-11-28 新增后端接口契约（按学期查历史 · 学生体测成绩 · 细分运动与新增动作）
+
+以下 3 组后端接口已全部开发完成并部署至线上测试环境 `http://42.193.122.115:8000`（本地 `python dev_server.py` 自动代理可用）：
+
+### 5.1 按学年/学期查询历史（学生端 & 教师端通用）
+
+以下接口均已新增可选查询参数 `?term=<学期>`（如 `?term=2026秋季`），并在响应顶层统一返回 **`available_terms`**（按倒序排列的可选学期数组，直接用于前端顶部「学期切换下拉框」）：
+
+- **`GET /api/classes?term=`**
+  - 不传 `term` 返回全部班级；传 `term` 仅返回该学期班级。
+  - 返回：`{ "term": "", "available_terms": ["2026秋季"], "classes": [...] }`
+- **`GET /api/account/history?term=`**
+  - 每条历史记录新增 `term` 字段；传 `term` 按学期过滤。
+  - 返回：`{ "term": "", "available_terms": ["2026秋季"], "records": [...] }`
+- **`GET /api/process-eval/my-summary?term=`**（学生个人过程性评价）
+  - 响应新增 `available_terms`，并且内部的 AI 练习均分、作业打卡统计、手环乐跑与校队抵扣全部按所选 `term` 精确汇总。
+- **`GET /api/classes/{class_id}/process-eval?term=`**（教师班级过程性评价总表）
+  - 响应新增 `available_terms`。
+
+---
+
+### 5.2 学生个人体测成绩汇总接口（用于学生端主页「体测成绩」卡片）
+
+- **`GET /api/fitness/my-records?term=`**（需登录）
+  - 自动汇总当前登录学生在 5 项国家体测（引体向上、仰卧起坐、立定跳远、坐位体前屈、肺活量）的测试状态、最新成绩与最高国标单项分。
+  - 响应示例：
+    ```json
+    {
+      "username": "pe_student2",
+      "term": "",
+      "available_terms": ["2026秋季"],
+      "tested_count": 1,
+      "total_items": 5,
+      "avg_national_score": 80.0,
+      "avg_training_score": 86.0,
+      "items": [
+        {
+          "action_id": "pull_up",
+          "label": "引体向上",
+          "tested": true,
+          "attempt_count": 1,
+          "best_national_score": 80.0,
+          "best_training_score": 86.0,
+          "latest": {
+            "task_id": "...",
+            "action": "pull_up",
+            "action_label": "引体向上",
+            "created_at": 1795870000.0,
+            "term": "2026秋季",
+            "overall_score": 86.0,
+            "rep_summary": { "count": 15, "unit": "次" },
+            "national_standard": { "score": 80, "level": "良好", "gender": "男", "grade_group": "大一大二" }
+          }
+        }
+      ],
+      "records": []
+    }
+    ```
+
+---
+
+### 5.3 运动目录重构、删掉操舞、体测单开一项与新增动作
+
+- **`GET /api/sports`**
+  - 已从目录中移除 **`aerobics`（操舞）**；
+  - 响应新增分组字段，方便前端将「AI 动作分析」与「体测」拆成两个独立一级菜单：
+    - `ai_sports`：仅含 8 大 AI 运动项目（不含体测）
+    - `fitness`：单独返回体测对象（含 5 项国家体测）
+    - `sports`：保留全量数组（兼容旧逻辑）
+- **最新支持的运动与细分动作 ID 一览（全部可直接调用 `POST /api/analyze` 与 `POST /api/analyze-pose`）**：
+
+| 运动 (`sport`) | 动作 (`action`) | 名称 | 说明 |
+|---|---|---|---|
+| `basketball` | `shooting` | 投篮（站姿） | 已有 |
+| `basketball` | `layup` | **三步上篮** | 新增（初版启发式规则） |
+| `football` | `juggling` | 颠球 | 已有 |
+| `football` | `power_shot` | **抽射** | 新增（初版启发式规则） |
+| `football` | `push_pass` | **推射** | 新增（初版启发式规则） |
+| `volleyball` | `passing` | 垫球 / 连续颠球 | 已有 |
+| `badminton` | `high_clear` | **高远球** | 独立拆出 |
+| `badminton` | `serve` | **发球** | 独立拆出 |
+| `table_tennis` | `forehand_drive` | **正手攻球** | 独立拆出 |
+| `table_tennis` | `backhand_drive` | **反手攻球** | 独立拆出 |
+| `tennis` | `forehand_drive` | 正手攻球 | 已有 |
+| `wushu` | `taolu` | 套路练习 | 已有 |
+| `yoga` | `sun_salutation` | **拜日式套路** | 瑜伽套路 1 |
+| `yoga` | `balance_flow` | **平衡体式套路** | 瑜伽套路 2 |
+| `yoga` | `stretch_flow` | **核心柔韧套路** | 瑜伽套路 3 |
+| `fitness_test` | `pull_up` / `sit_up` / `standing_long_jump` / `sit_and_reach` / `vital_capacity` | 5 项国家体测 | 独立分组 `fitness` |
