@@ -180,6 +180,8 @@ frontend/
 
 ---
 
+---
+
 ## 五、2026-11-28 新增后端接口契约（按学期查历史 · 学生体测成绩 · 细分运动与新增动作）
 
 以下 3 组后端接口已全部开发完成并部署至线上测试环境 `http://42.193.122.115:8000`（本地 `python dev_server.py` 自动代理可用）：
@@ -269,3 +271,44 @@ frontend/
 | `yoga` | `balance_flow` | **平衡体式套路** | 瑜伽套路 2 |
 | `yoga` | `stretch_flow` | **核心柔韧套路** | 瑜伽套路 3 |
 | `fitness_test` | `pull_up` / `sit_up` / `standing_long_jump` / `sit_and_reach` / `vital_capacity` | 5 项国家体测 | 独立分组 `fitness` |
+
+---
+
+### 5.4 体测防代测：测试前 2 秒近景正脸核验 + 全程锁定单人防中途换人
+
+1. **测试前近景正脸核验**：`POST /api/fitness/face-verify`（需登录，`multipart/form-data`）
+   - 字段：
+     - `frames`：1–3 张测试前 2 秒内采集的近景正脸图片（JPG/PNG，单张 ≤ 5 MB）
+     - `action`（可选）：体测项目 ID，如 `pull_up`
+   - 通过时返回（有效期 15 分钟，强绑定当前登录账号）：
+     ```json
+     {
+       "verified": true,
+       "verify_token": "...",
+       "expires_in_seconds": 900,
+       "face_count": 1,
+       "face_ratio": 0.21,
+       "clarity_score": 88.5,
+       "snapshot_file": "face_xxxxxxxxxxxx.jpg",
+       "mode": "pretest_closeup_plus_continuous_single_person",
+       "notice": "已通过测试前 2 秒近景正脸核验并绑定本次账号，上传体测视频时附带 verify_token 即可联动全程防中途换人核验；正式进校后可对接教务底库扩展 1:1 实名比对。"
+     }
+     ```
+   - 未通过时同样返回 HTTP 200，`{ "verified": false, "reason_code": "no_face_detected | multiple_faces | face_too_small | not_frontal_face | low_clarity | bad_lighting", "detail": "中文引导提示" }`，前端直接按 `detail` 引导重拍即可。
+2. **上传体测视频时关联核验令牌**：`POST /api/analyze` 新增可选 Form 字段 **`face_verify_token`**
+   - 即使学生未提前调 `face-verify` 接口，只要在体测视频**开头 2 秒正对镜头近景露脸再退后测试**，后端也会自动检出开场 2 秒正脸。
+3. **体测报告自动附带 `identity_guard` 防换人核验结果**（全部 5 项体测统一返回）：
+   ```json
+   "identity_guard": {
+     "status": "passed",
+     "pretest_face_verified": true,
+     "pretest_face_source": "pretest_api",
+     "single_person_continuous": true,
+     "in_frame_ratio": 0.96,
+     "max_dropout_seconds": 0.12,
+     "teleport_events": 0,
+     "clothing_consistency": 0.89,
+     "summary": "测试前近景正脸核验通过，测试全程单人连续在框（在框率 96%，最长离框 0.12 秒，未检出中途换人或剪辑跳变）。"
+   }
+   ```
+4. **体测反复测自动取最高分**：`GET /api/fitness/my-records` 中每项 `items[*]` 已新增 **`best`** 对象（自动保留该项历史最高国标分/最高训练分的完整记录），前端可直接展示「最佳成绩」卡片。
