@@ -1,0 +1,621 @@
+﻿<!doctype html>
+<html lang="zh-CN"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>高校智体 · 高校体育动作复核与过程性评价</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/css-v2/bundle.css?v=20261127j">
+  <script defer src="/vendor/echarts.min.js"></script><script defer src="/app.js?v=20261127j"></script><script defer src="/multisport.js?v=20261127j"></script><script defer src="/attendance.js?v=20261127j"></script>
+</head><body class="cover-active">
+<header class="site-header"><a class="wordmark" href="/" aria-label="高校智体 首页"><strong class="wordmark-name" aria-hidden="true"><svg class="brand-emblem" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" focusable="false"><rect x="2" y="2" width="16" height="16" rx="4"/><path d="M5.5 13.5c2.5-4 5.5-6 9-6.5"/></svg><span class="logo-word">高校智体</span></strong><span>高校体育动作复核与过程评价</span></a>
+  <div class="account-header"><button class="text-button privacy-trigger" type="button">视频说明</button><span id="account-name" class="header-note">未登录</span><button id="account-open" class="text-button" type="button">登录 / 注册</button><button id="process-eval-open" class="text-button" type="button" hidden>过程评价</button><button id="classes-open" class="text-button" type="button" hidden>班级</button><button id="history-open" class="text-button" type="button" hidden>我的记录</button><button id="account-logout" class="text-button" type="button" hidden>退出</button></div>
+</header>
+<main>
+  <section id="cover-page" class="screen cover-page" aria-labelledby="cover-title">
+    <div class="cover-shade"></div>
+    <div class="cover-stage">
+      <div class="cover-content">
+        <p class="cover-kicker">全国高校公体课 · 专项课 · 校队</p>
+        <h1 id="cover-title">每次课堂与课后练习<br><span>都有可复核的记录</span></h1>
+        <p class="cover-description">上传手机拍摄的练习视频，获得逐帧可复核的角度与计数报告，并联动课后打卡与手环乐跑抵扣</p>
+        <div class="cover-actions"><button id="cover-enter" class="cover-enter" type="button">进入工作台 <span aria-hidden="true">→</span></button></div>
+        <p class="cover-meta-line">篮球 · 足球颠球 · 排球垫球 · 羽毛球发球 · 乒乓球攻球 · 网球正手 · 武术/瑜伽/操舞</p>
+        <p id="cover-status" class="cover-status" aria-live="polite"></p>
+      </div>
+      <div class="cover-callouts" aria-hidden="true">
+        <div class="cover-pin"><span class="cover-pin-dot"></span><span class="cover-pin-label">足球颠球</span><span class="cover-pin-val">连颠 14 次 · 左右脚 7 / 7（示例）</span></div>
+        <div class="cover-pin"><span class="cover-pin-dot"></span><span class="cover-pin-label">排球垫球</span><span class="cover-pin-val">双肘 168° · 连续 11 次（示例）</span></div>
+        <div class="cover-pin"><span class="cover-pin-dot"></span><span class="cover-pin-label">校内有效运动</span><span class="cover-pin-val">45 min → 抵扣 1.5 次乐跑（示例）</span></div>
+      </div>
+    </div>
+    <div class="cover-product-peek" aria-hidden="true">
+      <div class="peek-stat"><span>集成课程与体测</span><strong>10 大类</strong><em>球类 · 套路 · 国家体测</em></div>
+      <div class="peek-stat"><span>动作复核依据</span><strong>17 点姿态</strong><em>逐帧曲线 · 关键帧可点开</em></div>
+      <div class="peek-stat"><span>过程评价维度</span><strong>3 项联动</strong><em>规则分 · 学期打卡 · 乐跑抵扣</em></div>
+      <div class="peek-stat"><span>手环有效运动换算</span><strong>30 min = 1 次</strong><em>心率与血压联合校验</em></div>
+    </div>
+  </section>
+  <section id="upload-page" class="screen upload-layout" hidden>
+    <div id="coach-alerts" class="coach-alerts" hidden></div>
+    <div class="upload-art-space" aria-hidden="true"><div class="art-motto">高校智体</div></div>
+    <div class="upload-main">
+      <div id="sport-picker" class="sport-picker" aria-label="选择运动项目">
+        <div class="sport-picker-head"><strong>选择课程项目</strong><span>公体课 · 专项课 · 校队</span></div>
+        <div id="sport-grid" class="sport-grid"></div>
+        <div id="subaction-bar" class="subaction-bar" hidden></div>
+        <p id="accessibility-branch-note" class="accessibility-branch-note" hidden></p>
+      </div>
+      <p class="overline">动作复核</p>
+      <h1 id="upload-sport-heading">篮球 · 投篮（站姿）</h1>
+      <p id="upload-sport-intro" class="intro">从屈膝准备到出手跟随，核对肘、膝、大臂仰角、躯干稳定与发力顺序</p>
+      <div id="standing-upload">
+        <input id="file-input" type="file" accept=".mp4,.mov,.avi,.webm"><input id="camera-input" type="file" accept="video/*" capture="environment">
+        <div id="upload-zone" class="upload-box" aria-label="视频选择与预览">
+          <div id="choose-video" class="choose-video">
+            <div class="upload-preview-illustration" id="upload-drop-card" role="button" tabindex="0" aria-label="点击或拖拽上传练习视频"><span id="upload-preview-chip" class="upload-sport-chip">篮球 · 站姿投篮</span>
+              <div class="upload-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.55-2.28A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.9L15 14"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg></div>
+              <strong class="upload-drop-title">点击选择或拖入练习视频</strong>
+              <p class="upload-drop-sub">MP4 · MOV · AVI · WEBM · ≤ 60 秒 · 自动抽帧预检</p>
+            </div>
+            <div class="source-actions"><button id="album-btn" class="button subtle" type="button"><span class="desktop-copy">选择本地视频</span><span class="mobile-copy">从相册选择</span></button>
+              <div class="source-divider" aria-hidden="true"><span>或者</span></div>
+              <button id="camera-btn" class="button subtle camera-choice" type="button">摄像头拍摄</button></div>
+              <p class="desktop-drop-hint">视频默认保留 24 小时，可随时删除，不用于模型训练</p>
+              <button id="mobile-tips-open" class="text-button" type="button">拍摄小贴士</button></div>
+              <div id="file-selection" class="file-selection" hidden><video id="file-preview" muted playsinline controls preload="metadata" aria-label="所选视频预览"></video>
+                <div class="file-copy"><strong>本次练习视频</strong>
+                  <p><button id="pick-subject" class="text-button" type="button">画面有多人？指定分析对象</button></p>
+                  <p id="subject-status" class="small muted" role="status"></p>
+                  <details class="record-details">
+                    <summary>文件详情</summary>
+                    <p id="file-name" class="small muted"></p>
+                  </details>
+                  <p id="file-meta"></p>
+                  <div id="clip-controls" class="clip-controls" hidden><strong>选择练习片段</strong>
+                    <p class="small muted">可选：设置开始和结束时间，只保留一次完整动作或连续练习片段</p>
+                    <div class="clip-row"><label>开始（秒）<input id="clip-start" type="number" min="0" step="0.01" inputmode="decimal"></label><button id="mark-start" class="text-button" type="button" aria-label="将当前画面设为片段开始">用当前画面</button></div>
+                    <div class="clip-row"><label>结束（秒）<input id="clip-end" type="number" min="0" step="0.01" inputmode="decimal"></label><button id="mark-end" class="text-button" type="button" aria-label="将当前画面设为片段结束">用当前画面</button></div>
+                    <div class="clip-actions"><button id="preview-clip" class="button subtle" type="button">预览片段（不分析）</button><button id="check-clip" class="button subtle" type="button">检查所选片段</button></div>
+                    <p id="clip-preview-status" class="small muted" role="status"></p>
+                    <p class="small muted">只分析所选片段；完整原视频仍会上传并按保存规则处理</p>
+                  </div>
+                  <div id="file-check" class="preflight-note" aria-live="polite"></div>
+                  <p id="mode-status" class="small muted" aria-live="polite"></p>
+                  <button id="change-mode" class="text-button" type="button" hidden>更改篮球分支</button><button id="retry-check" class="text-button" type="button" hidden>重新检查画面</button></div>
+                </div>
+                <div id="fitness-standard-control" class="fitness-standard-control" hidden>
+                  <div class="fitness-standard-row"><label class="fitness-field"><span>性别（选填）</span><select id="fitness-gender"><option value="">不指定（仅看训练参考分）</option><option value="male">男</option><option value="female">女</option></select></label><label class="fitness-field"><span>年级（选填）</span><select id="fitness-grade"><option value="">不指定</option><option value="lower">大一 / 大二</option><option value="upper">大三 / 大四</option></select></label></div>
+                  <p class="small muted">同时选择性别与年级可附加《国家学生体质健康标准（2014）》单项查表；未选则仅给出动作训练参考分</p>
+                </div>
+                <div id="hand-control" class="hand-control" hidden><label for="shooting-hand">主力手</label><select id="shooting-hand"><option value="auto">自动判断（需核对）</option><option value="left">左手</option><option value="right">右手</option></select>
+                  <p class="small muted">左右以练习者本人为准，不确定时保留自动判断</p>
+                </div>
+                <p id="upload-error" class="error-message" role="alert" hidden></p>
+                <div class="upload-actions"><button id="clear-file" class="text-button" type="button" hidden>重新选择</button><button id="analyze-btn" class="button primary start-button" type="button" disabled>请先选择视频</button></div>
+              </div>
+              
+            </div>
+            
+            
+          </div>
+          <div class="tactics-decoration" aria-hidden="true"></div>
+          <aside class="shooting-notes">
+            <h2>当前项目拍摄建议</h2>
+            <div class="vf-body">
+              <p class="vf-card-head">评测参考与机位要点</p>
+              <div id="vf-metrics" class="vf-metrics"></div>
+              <div id="dynamic-sport-tips"></div>
+            </div>
+            <div id="standing-guide"><button id="standing-tips-open" class="text-button" type="button">查看篮球投篮取景示意图 →</button>
+              <dialog id="standing-tips-dialog" class="plain-dialog guide-dialog" aria-labelledby="standing-tips-title">
+                <div class="guide-dialog-head">
+                  <h2 id="standing-tips-title">篮球 · 投篮拍摄与取景建议</h2>
+                  <button id="standing-tips-x" class="pe-close-btn" type="button" aria-label="关闭弹窗" onclick="this.closest('dialog').close()"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+                  <div class="guide-dialog-body">
+                    <figure class="shooting-figure">
+                      <div id="standing-tips-diagram" class="guide-svg-box"><img src="/shooting-guide.svg" alt="固定机位且全身入镜的取景示意图"></div>
+                      <figcaption id="standing-tips-caption">镜头大致齐腰至胸口；后退到头顶上方运动空间和双脚都能完整入框</figcaption>
+                    </figure>
+                    <ol id="standing-tips-steps">
+                      <li><strong>固定侧面机位</strong><p>让投篮手臂尽量朝向镜头，数值最接近真实；用同一机位复拍方便对比进步。</p></li>
+                      <li><strong>全身与举球空间入框</strong><p>头、举起的手腕、双脚都要留在框内，画面中尽量只保留一名练习者。</p></li>
+                      <li><strong>录制单次完整投篮（5–12 秒）</strong><p>包含屈膝准备、起跳/出手到随挥定格的完整过程。</p></li></ol>
+                      <p id="standing-tips-foot" class="guide-dialog-foot">系统基于单目二维视频估算运动姿态与周期，请结合原视频和授课教师指导综合复核。</p>
+                      <button id="standing-tips-close" class="button dark" type="button">知道了</button></div>
+                    </dialog>
+                  </div>
+                </aside>
+              </section>
+              
+              <section id="loading-page" class="screen loading-page" hidden aria-live="polite">
+                <p class="overline">本段视频</p>
+                <h1 id="stage-title">正在上传视频</h1>
+                <p id="stage-detail">上传完成后开始分析。</p>
+                <ol id="stage-list" class="stage-list">
+                  <li data-stage="queued">视频上传</li>
+                  <li data-stage="loading_model">加载模型</li>
+                  <li data-stage="detecting_pose">识别人体关键点</li>
+                  <li data-stage="locating_release">定位关键动作周期</li>
+                  <li data-stage="scoring">指标计算与规则评分</li>
+                  <li data-stage="rendering_video">生成标注视频和报告</li>
+                </ol>
+                <p id="elapsed" class="muted"></p>
+                <p id="connection-note" class="error-message" hidden></p>
+                <p class="muted small">阶段来自实际处理流程。逐帧处理时显示已完成帧数，不估算总进度百分比。</p>
+              </section>
+              <section id="failure-page" class="screen loading-page" hidden aria-labelledby="failure-title">
+                <p class="overline">本段视频</p>
+                <h1 id="failure-title"></h1>
+                <p id="failure-reason"></p>
+                <p id="failure-note" class="muted"></p>
+                <div class="failure-actions"><button id="failure-select" class="button dark" type="button">重新选择视频</button><button id="failure-camera" class="button subtle camera-choice" type="button">重新拍摄</button><button id="failure-reconnect" class="button subtle" type="button" hidden>重新连接查看结果</button></div>
+                <p class="small muted"><button id="failure-home" class="text-button" type="button">返回首页</button> · <button class="text-button privacy-trigger" type="button">保存与删除说明</button> <button id="failure-delete" class="text-button delete-trigger" type="button" hidden>删除这次上传</button></p>
+              </section>
+              <section id="coach-page" class="screen coach-layout" hidden>
+                <aside class="coach-side">
+                  <p class="coach-side-title">教师 / 教练台</p>
+                  <button class="coach-side-link" data-help="faq" type="button">常见问题</button><button class="coach-side-link" data-help="guide" type="button">使用须知</button></aside>
+                  <main class="coach-body">
+                    <div class="coach-top">
+                      <div>
+                        <p class="overline">高校体育教师台</p>
+                        <h1 id="coach-greeting">我的班级</h1>
+                      </div>
+                      <button id="coach-new-class" class="button dark" type="button">+ 新建班级</button></div>
+                      <nav class="coach-tabs" role="tablist"><button class="coach-tab is-active" data-tab="home" type="button" role="tab">首页</button><button class="coach-tab" data-tab="data" type="button" role="tab">数据</button><button class="coach-tab" data-tab="me" type="button" role="tab">我的</button></nav>
+                      
+                      <section class="coach-panel" data-panel="home">
+                        <div class="coach-grid">
+                          <article class="coach-card coach-card-upload">
+                            <h2>多项目示范 / 自测</h2>
+                            <p class="small muted">教师可上传各项目动作示范或自测视频，与学生分析流程一致。</p>
+                            <button id="coach-to-shoot" class="button dark" type="button">进入多项目分析</button></article>
+                            <article class="coach-card">
+                              <div class="coach-card-head">
+                                <h2>班级数据</h2>
+                                <span id="coach-class-count" class="small muted"></span></div>
+                                <div id="coach-classes"></div>
+                              </article>
+                              <article class="coach-card coach-card-stats">
+                                <div class="coach-card-head">
+                                  <h2>问题分布与全班平均分</h2>
+                                  <select id="coach-class-select" aria-label="选择班级"></select></div>
+                                  <div id="coach-overview"></div>
+                                </article>
+                              </div>
+                            </section>
+                            
+                            <section class="coach-panel" data-panel="data" hidden>
+                              <div class="coach-card">
+                                <div class="coach-card-head">
+                                  <h2>全班概况</h2>
+                                  <select id="coach-class-select-2" aria-label="选择班级"></select></div>
+                                  <div id="coach-data-overview"></div>
+                                  <div id="coach-issue-bars"></div>
+                                  <h2 class="coach-subtitle">学生</h2>
+                                  <div id="coach-students"></div>
+                                </div>
+                              </section>
+                              
+                              <section class="coach-panel" data-panel="me" hidden>
+                                <div class="coach-card">
+                                  <h2>账号</h2>
+                                  <p class="small muted">当前登录：<strong id="coach-account"></strong></p>
+                                  <div class="coach-actions"><button class="button subtle" data-help="guide" type="button">使用须知</button><button class="button subtle" data-help="faq" type="button">常见问题</button><button id="coach-logout" class="text-button" type="button">退出登录</button></div>
+                                </div>
+                              </section>
+                            </main>
+                          </section>
+                          <section id="member-page" class="screen" hidden>
+                            <div class="class-main">
+                              <div class="class-head">
+                                <div>
+                                  <p class="overline">成员档案</p>
+                                  <h1 id="member-name"></h1>
+                                </div>
+                                <button id="member-back" class="text-button" type="button">← 返回数据</button></div>
+                                <p class="small muted">这里只显示该学生主动分享到本班的报告。</p>
+                                <div id="member-reports"></div>
+                              </div>
+                            </section>
+                            <dialog id="work-dialog" class="plain-dialog" aria-labelledby="work-title">
+                              <h2 id="work-title">布置作业 / 考试 / 学期打卡</h2>
+                              <form id="work-form"><label class="account-field">名称<input id="work-name" required maxlength="60" placeholder="例如：足球颠球学期打卡 / 第十周考核"></label><label class="account-field">类型<select id="work-kind"><option value="exam">考试（期末/随堂成绩）</option><option value="homework">作业（课后练习打卡）</option></select></label><label class="account-field">所属项目<select id="work-sport"><option value="basketball">篮球</option></select></label><label class="account-field">学期目标打卡次数（作业可设多次，考试填 1）<input id="work-target-checkins" type="number" min="1" max="60" value="1"></label><label class="account-field">学期<input id="work-term" list="term-list" maxlength="40" placeholder="例如：2026 秋季"><datalist id="term-list"></datalist></label><label class="account-field">截止天数（0 表示不限）<input id="work-due" type="number" min="0" max="60" value="7"></label>
+                                <p id="work-error" class="error-message" role="alert" hidden></p>
+                                <div class="dialog-actions"><button id="work-create" class="button dark" type="submit">布置</button><button id="work-cancel" class="text-button" type="button">取消</button></div>
+                              </form>
+                            </dialog>
+                            <dialog id="help-dialog" class="plain-dialog" aria-labelledby="help-title">
+                              <h2 id="help-title"></h2>
+                              <div id="help-body"></div>
+                              <div class="dialog-actions"><button id="help-close" class="button dark" type="button">知道了</button></div>
+                            </dialog>
+                            <section id="class-page" class="screen" hidden>
+                              <div class="class-main">
+                                <div class="class-head">
+                                  <div>
+                                    <p class="overline">班级与过程性评价</p>
+                                    <h1 id="class-title"></h1>
+                                  </div>
+                                  <button id="class-back" class="text-button" type="button">← 返回教师台</button></div>
+                                  <div class="class-code-box"><span>班级邀请码</span><strong id="class-code"></strong><button id="class-copy" class="button subtle" type="button">复制</button></div>
+                                  <div class="class-grid">
+                                    <div class="class-col">
+                                      <h2 class="class-section-title">学生进度</h2>
+                                      <div id="class-students"></div>
+                                      <h2 class="class-section-title">分享与批注</h2>
+                                      <div id="class-shares"></div>
+                                    </div>
+                                    <div class="class-col">
+                                      <h2 class="class-section-title">作业、打卡与考试</h2>
+                                      <div class="class-work-head"><button id="work-new" class="button dark" type="button">布置作业 / 考试</button></div>
+                                      <div class="class-work-head"><select id="work-term-filter" aria-label="选择学期"></select><button id="work-export" class="button dark" type="button">导出 Excel</button><button id="work-export-csv" class="button subtle" type="button">导出 CSV</button></div>
+                                      <div id="class-work"></div>
+                                      <div id="class-work-results"></div>
+                                      <div id="work-matrix"></div>
+                                    </div>
+                                  </div>
+                                  <div class="class-process-section">
+                                    <div class="class-process-head">
+                                      <h2 class="class-section-title">学期过程性评价总表（AI 评分 · 课后打卡 · 乐跑与校队抵扣）</h2>
+                                      <button id="pe-print-report-btn" class="button dark" type="button">打印 / 导出期末成绩单</button>
+                                    </div>
+                                    <details id="pe-rules-panel" class="record-details pe-rules-panel">
+                                      <summary>配置本班过程性评价权重与乐跑规则（默认 50 次目标 · 15分热身档 / 30分标准档）</summary>
+                                      <form id="pe-rules-form">
+                                        <div class="pe-rules-grid">
+                                          <label class="pe-field"><span>AI 动作评分权重 (%)</span><input id="pe-rule-w-ai" type="number" min="0" max="100" value="40" required></label>
+                                          <label class="pe-field"><span>课后打卡权重 (%)</span><input id="pe-rule-w-hw" type="number" min="0" max="100" value="30" required></label>
+                                          <label class="pe-field"><span>乐跑抵扣权重 (%)</span><input id="pe-rule-w-lp" type="number" min="0" max="100" value="30" required></label>
+                                          <label class="pe-field"><span>学期乐跑目标（次）</span><input id="pe-rule-target" type="number" min="1" max="200" value="50" required></label>
+                                          <label class="pe-field"><span>标准档心率门槛（bpm）</span><input id="pe-rule-hr" type="number" min="70" max="180" value="120" required></label>
+                                          <label class="pe-field"><span>标准档最低时长（分钟）</span><input id="pe-rule-min" type="number" min="5" max="120" value="30" required></label>
+                                        </div>
+                                        <div class="pe-form-foot">
+                                          <span id="pe-weight-sum-hint" class="small muted">当前权重之和：100%</span>
+                                          <button type="submit" class="button dark">保存规则并重算成绩</button>
+                                        </div>
+                                        <p id="pe-rules-msg" class="small muted" hidden></p>
+                                      </form>
+                                    </details>
+                                    <div id="class-process-eval"></div>
+                                    <div class="class-gov-grid">
+                                      <section id="class-leaves-section" class="gov-card">
+                                        <h3 class="pe-section-title">线上请假审批与 7 天补录窗口</h3>
+                                        <p class="small muted">批准请假后系统自动为该生开启 7 天补录窗口（可补交逾期 ≤7 天作业/考试，并支持补录近 14 天运动数据）。</p>
+                                        <div id="class-leaves-list" class="gov-list"></div>
+                                      </section>
+                                      <section id="class-rollcall-section" class="gov-card">
+                                        <h3 class="pe-section-title">校队 / 社团点名与乐跑加分抵扣</h3>
+                                        <form id="rc-form">
+                                          <div class="pe-rules-grid">
+                                            <label class="pe-field"><span>训练/活动主题</span><input id="rc-title" required maxlength="80" placeholder="例如：校篮球队周三晚训"></label>
+                                            <label class="pe-field"><span>日期</span><input id="rc-date" type="date" required></label>
+                                            <label class="pe-field"><span>抵扣乐跑（次）</span><input id="rc-runs" type="number" min="0" max="5" step="0.5" value="1"></label>
+                                            <label class="pe-field"><span>过程加分（0–10）</span><input id="rc-bonus" type="number" min="0" max="10" step="0.5" value="0"></label>
+                                          </div>
+                                          <div id="rc-members-list" class="rc-members-list"></div>
+                                          <div class="pe-form-foot">
+                                            <span class="small muted">出勤全额抵扣 · 迟到减半 · 请假/缺勤不抵扣</span>
+                                            <button type="submit" class="button dark">提交本次点名</button>
+                                          </div>
+                                          <p id="rc-msg" class="small muted" hidden></p>
+                                        </form>
+                                        <h4 class="pe-sub-title">近期点名记录</h4>
+                                        <div id="rc-history-list" class="gov-list"></div>
+                                      </section>
+                                    </div>
+                                  </div>
+                                </div>
+                              </section>
+                              <dialog id="new-class-dialog" class="plain-dialog" aria-labelledby="new-class-title">
+                                <h2 id="new-class-title">新建班级</h2>
+                                <form id="new-class-form"><label class="account-field">班级名称<input id="new-class-name" required maxlength="40" placeholder="例如：2026秋 公体足球1班 / 校健美操队"></label><label class="account-field">课程类别<select id="new-class-type"><option value="public_pe">公共体育课（公体课）</option><option value="specialty">专项体育课</option><option value="team">校运动队 / 社团</option></select></label><label class="account-field">主修项目<select id="new-class-sport"><option value="basketball">篮球</option></select></label>
+                                  <p id="new-class-error" class="error-message" role="alert" hidden></p>
+                                  <div class="dialog-actions"><button id="new-class-create" class="button dark" type="submit">创建并进入</button><button id="new-class-cancel" class="text-button" type="button">取消</button></div>
+                                </form>
+                              </dialog>
+                              <dialog id="class-note-dialog" class="plain-dialog" aria-labelledby="class-note-title">
+                                <h2 id="class-note-title">教师批注</h2>
+                                <div id="class-note-report"></div>
+                                <label class="account-field">批注（学生打开报告时能看到）<textarea id="class-note-text" maxlength="500" rows="4"></textarea></label>
+                                <p id="class-note-error" class="error-message" role="alert" hidden></p>
+                                <div class="dialog-actions"><button id="class-note-save" class="button dark" type="button">保存批注</button><button id="class-note-close" class="text-button" type="button">关闭</button></div>
+                              </dialog>
+                              <section id="compare-page" class="screen" hidden>
+                                <div class="compare-main">
+                                  <div class="class-head">
+                                    <div>
+                                      <p class="overline">动作模板</p>
+                                      <h1>和模板对照看</h1>
+                                    </div>
+                                    <button id="compare-back" class="text-button" type="button">← 返回我的报告</button></div>
+                                    <p class="small muted" id="compare-caption">模板是模拟动画，不是真人录像；仅按估计关键时刻对齐，未做机位或人物尺度配准。</p>
+                                    <div class="video-column single-col">
+                                      <div class="video-column">
+                                        <div class="video-label"><strong>动作模板</strong><span id="reference-kind">模拟动画</span></div>
+                                        <div class="video-stage"><video id="standard-video" muted playsinline preload="metadata" aria-label="动作模板参考视频"></video></div>
+                                        <label class="zoom-control">画面放大 <input id="reference-zoom" type="range" min="1" max="2.5" step="0.1" value="1"><output id="reference-zoom-value">1.0×</output></label></div>
+                                      </div>
+                                    </div>
+                                    <div class="transport"><button id="compare-play" class="button dark" type="button">播放模板</button><button id="compare-restart" class="button subtle" type="button">回到关键时刻</button></div>
+                                    <p id="alignment-state" class="small muted"></p>
+                                    <p id="reference-note" class="small muted"></p>
+                                  </div>
+                                </section>
+                                <section id="result-page" class="screen" hidden>
+                                  <div class="report-nav" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+                                    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px"><button id="back-btn" class="text-button" type="button">← 换一段视频</button><button id="delete-current" class="text-button delete-trigger" type="button">删除这次分析</button><span id="build-tag" style="font-size:12px;color:#b64229;margin-left:10px">v2.0 multi-sport</span></div>
+                                    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px"><span id="report-sport-badge" class="report-sport-badge" hidden></span><span id="report-meta" class="muted small"></span>
+                                      <p id="report-retention" class="small muted" style="margin:0"></p>
+                                    </div>
+                                  </div>
+                                  <details id="report-notes" class="report-notes">
+                                    <summary>报告说明与限制</summary>
+                                    <ul>
+                                      <li>角度与动作周期基于单目二维画面估算，受机位、遮挡和关键点误差影响，不是三维关节角度。</li>
+                                      <li>关键时刻与触球/挥拍计数由人体关键点与通用目标检测联合推测，请结合原视频复核。</li>
+                                      <li>总分与各项分数由教学规则加权折算，后续将结合高校专项教学样本持续校准，仅作辅助学习与过程性评价参考。</li>
+                                      <li>提示只作为复拍与改进线索，请结合原视频和授课教师意见确认。</li>
+                                    </ul>
+                                  </details>
+                                  <section id="report-dashboard" class="report-dash" hidden>
+                                    <div id="dash-score" class="dash-col dash-score"></div>
+                                    <div id="dash-phases" class="dash-col dash-phases"></div>
+                                    <div id="dash-mid" class="dash-col dash-skeleton"></div>
+                                    <div id="dash-right" class="dash-col dash-video"></div>
+                                  </section>
+                                  <section class="review-lead" aria-labelledby="lead-title">
+                                    <div class="lead-copy">
+                                      <div id="coach-note-card" class="coach-note-card" hidden></div>
+                                      <div id="rep-summary-card" class="rep-summary-card" hidden></div>
+                                      <div id="score-card" class="score-card" hidden></div>
+                                      <div id="national-standard-card" class="national-standard-card" hidden></div>
+                                      <p id="lead-label" class="overline">先看这里</p>
+                                      <h1 id="lead-title"></h1>
+                                      <p id="lead-observation" class="lead-observation"></p>
+                                      <div class="practice"><span id="practice-label">下次试着这样拍</span>
+                                        <p id="lead-practice"></p>
+                                      </div>
+                                      <button id="jump-release" class="button primary" type="button">定位关键帧</button></div>
+                                      <figure class="keyframe"><img id="keyframe-image" alt="算法估计关键时刻的原视频画面及骨架标注">
+                                        <figcaption><span>算法候选帧</span><strong id="keyframe-time"></strong></figcaption>
+                                      </figure>
+                                      <section aria-labelledby="metrics-heading">
+                                        <div class="section-heading">
+                                          <div>
+                                            <p class="overline">动力指标</p>
+                                            <h2 id="metrics-heading">阶段与角速度</h2>
+                                          </div>
+                                          <span class="muted small">逐帧角度差分</span></div>
+                                          <div id="velocity-order" class="velocity-order"></div>
+                                          <div style="display:flex;align-items:flex-start;gap:22px;margin-top:4px">
+                                            <div id="phase-strip" class="phase-strip"></div>
+                                            <div id="velocity-rows" class="velocity-rows" style="flex:1 1 auto;min-width:0"></div>
+                                          </div>
+                                          <p id="velocity-limitation" class="small muted"></p>
+                                        </section>
+                                        <div id="top-video-slot"></div>
+                                      </section>
+                                      <section id="video-review" class="section-block" aria-labelledby="video-heading">
+                                        <div class="section-heading">
+                                          <div>
+                                            <p class="overline">画面复核</p>
+                                            <h2 id="video-heading">骨骼标注与原片对照</h2>
+                                          </div>
+                                          <button id="open-compare" class="button subtle" type="button">看动作模板对比</button></div>
+                                          <div class="video-pair single">
+                                            <div class="video-column">
+                                              <div class="video-label"><strong>你的动作</strong><span id="user-video-label"></span></div>
+                                              <div class="video-stage" style="display:flex;gap:10px;align-items:flex-start">
+                                                <div style="flex:0 0 22%;min-width:0"><canvas id="template-canvas" width="300" height="420" aria-label="动作模板骨骼" style="width:100%;height:auto;background:#fff;border:1px solid #e8e3da;border-radius:8px;display:block"></canvas>
+                                                  <div style="display:flex;align-items:center;gap:6px;margin:4px 0 0;flex-wrap:wrap"><select id="template-select" aria-label="选择示范模板" style="font-size:12px;max-width:100%;padding:2px 4px"></select></div>
+                                                  <p class="small muted" id="template-label" style="margin:2px 0 0;font-size:12px">模板骨骼</p>
+                                                </div>
+                                                <div style="flex:1 1 50%;min-width:0"><video id="result-video" playsinline preload="metadata" aria-label="你的标注视频" style="width:100%;height:auto;border-radius:8px"></video>
+                                                  <p class="small muted" style="margin:4px 0 0">骨骼标注</p>
+                                                </div>
+                                                <div style="flex:1 1 50%;min-width:0"><video id="sync-original" muted playsinline preload="auto" aria-label="原片" style="width:100%;height:auto;border-radius:8px"></video>
+                                                  <p class="small muted" style="margin:4px 0 0">原片</p>
+                                                </div>
+                                              </div>
+                                              <label class="zoom-control">画面放大 <input id="user-zoom" type="range" min="1" max="2.5" step="0.1" value="1"><output id="user-zoom-value">1.0×</output></label></div>
+                                              
+                                              <div class="transport"><button id="previous-frame" class="button subtle" type="button" aria-label="上一帧">← 1 帧</button><button id="play-pause" class="button dark" type="button">播放</button><button id="next-frame" class="button subtle" type="button" aria-label="下一帧">1 帧 →</button><label class="speed-control">速度 <select id="speed-selector"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label><output id="time-readout">0.00 秒</output></div>
+                                              <label class="timeline"><span class="sr-only">视频定位</span><input id="video-seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="视频定位"></label>
+                                              <p id="video-error" class="error-message" role="alert" hidden></p>
+                                              <p class="small muted">保留原画幅，可分别放大；片段之外停在边界画面。</p>
+                                            </section>
+                                            <section class="section-block" aria-labelledby="curve-heading">
+                                              <div class="section-heading">
+                                                <div>
+                                                  <p class="overline">动作曲线复核</p>
+                                                  <h2 id="curve-heading">对着画面看一条曲线</h2>
+                                                </div>
+                                              </div>
+                                              <div id="angle-tabs" class="angle-tabs" role="group" aria-label="选择动作曲线"><button data-angle="elbow" aria-pressed="true">肘关节</button><button data-angle="knee" aria-pressed="false">膝关节</button><button data-angle="forearm" aria-pressed="false">大臂仰角</button><button data-angle="torso" aria-pressed="false">躯干倾斜</button></div>
+                                              <p id="curve-reading" class="curve-reading" aria-live="polite"></p>
+                                              <div class="chart-legend"><span class="legend-actual">你的曲线</span><span class="legend-template">模板曲线</span><span class="legend-window">计算窗口 / 规则参考</span></div>
+                                              <div class="angle-split">
+                                                <div class="angle-col angle-col-chart">
+                                                  <div id="angle-chart" role="img" aria-label="当前画面估算指标随时间变化；可点击曲线定位视频"></div>
+                                                </div>
+                                                <div class="angle-col angle-col-scores">
+                                                  <div id="joint-scores" class="joint-scores"></div>
+                                                </div>
+                                              </div>
+                                              <p class="small muted">点击曲线可定位视频。横轴从本次分析画面开头计时；选择片段时，原视频中的起止时间显示在报告顶部。</p>
+                                            </section>
+                                            <section class="section-block" aria-labelledby="issues-heading">
+                                              <div class="section-heading">
+                                                <div>
+                                                  <p class="overline">复拍清单</p>
+                                                  <h2 id="issues-heading">提高秘籍</h2>
+                                                </div>
+                                              </div>
+                                              <div id="issues-list"></div>
+                                            </section>
+                                            
+                                            <details id="method-details" class="method-details section-block">
+                                              <summary>查看测量值与检测情况 <span>测量片段仅供复核</span></summary>
+                                              <div id="score-explanation"></div>
+                                              <div class="table-scroll">
+                                                <table><caption>各维度的画面估算值与取样片段</caption>
+                                                  <thead>
+                                                    <tr><th scope="col">测量项目</th><th scope="col">本段数值</th><th scope="col">取样片段</th><th scope="col">测量说明</th></tr>
+                                                  </thead>
+                                                  <tbody id="measurement-rows"></tbody>
+                                                </table>
+                                              </div>
+                                              <p id="quality-explanation" class="method-note"></p>
+                                            </details>
+                                          </section></main>
+                                          <dialog id="process-eval-dialog" class="plain-dialog pe-dialog" aria-labelledby="pe-title">
+                                            <div class="pe-dialog-head">
+                                              <div>
+                                                <h2 id="pe-title">学期过程性评价 · 课后打卡与乐跑抵扣</h2>
+                                                <p class="pe-dialog-sub">校内佩戴手环运动时，按心率与血压认定有效运动时长，自动折算抵扣乐跑</p>
+                                              </div>
+                                              <button id="process-eval-close" class="pe-close-btn" type="button" aria-label="关闭弹窗"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+                                              <div class="pe-dialog-body">
+                                                <div id="pe-retro-banner" class="pe-retro-banner" hidden></div>
+                                                <div id="pe-summary-cards" class="pe-cards"></div>
+                                                <details class="record-details pe-sync-panel" open>
+                                                  <summary>同步 / 模拟一次手环校内运动数据（15分钟热身档 0.5次 · 30分钟标准心率档 1次）</summary>
+                                                  <form id="pe-workout-form">
+                                                    <div class="pe-form-grid"><label class="pe-field"><span>运动项目</span><select id="pe-workout-sport"><option value="basketball">篮球</option></select></label><label class="pe-field"><span>时长（分钟）</span><input id="pe-duration" type="number" min="5" max="240" value="35" required></label><label class="pe-field"><span>平均心率（bpm）</span><input id="pe-avg-hr" type="number" min="50" max="220" value="138" required></label><label class="pe-field"><span>收缩压（mmHg）</span><input id="pe-sbp" type="number" min="70" max="220" value="132"></label><label class="pe-field"><span>舒张压（mmHg）</span><input id="pe-dbp" type="number" min="40" max="140" value="80"></label></div>
+                                                    <div class="pe-form-foot"><label class="pe-campus-check"><input id="pe-campus" type="checkbox" checked><span>已通过校内电子围栏校验（15–29 min ≥105 bpm 计 0.5 次热身档；≥30 min ≥120 bpm 按 30 min = 1 次折算）</span></label><button id="pe-workout-submit" class="button dark pe-submit-btn" type="submit">核算有效运动并抵扣乐跑</button></div>
+                                                    <p id="pe-form-error" class="error-message" role="alert" hidden></p>
+                                                  </form>
+                                                </details>
+                                                <details class="record-details pe-sync-panel">
+                                                  <summary>线上请假申请（病假 / 伤病免测 / 公假 · 批准后开启 7 天补录窗口）</summary>
+                                                  <form id="pe-leave-form">
+                                                    <div class="pe-rules-grid">
+                                                      <label class="pe-field"><span>课程班级</span><select id="pe-leave-class" required></select></label>
+                                                      <label class="pe-field"><span>请假类型</span><select id="pe-leave-type"><option value="sick">病假</option><option value="injury">伤病免测 / 缓测</option><option value="official">公假 / 竞赛</option><option value="personal">事假</option></select></label>
+                                                      <label class="pe-field"><span>开始日期</span><input id="pe-leave-start" type="date" required></label>
+                                                      <label class="pe-field"><span>结束日期</span><input id="pe-leave-end" type="date" required></label>
+                                                    </div>
+                                                    <label class="pe-field" style="margin-top:8px"><span>请假事由</span><input id="pe-leave-reason" required maxlength="300" placeholder="请填写请假原因（如：急性扭伤医嘱休养）"></label>
+                                                    <div class="pe-form-foot">
+                                                      <span class="small muted">教师审批通过后自动解锁 7 天作业补交与 14 天运动补录窗口</span>
+                                                      <button type="submit" class="button dark pe-submit-btn">提交请假申请</button>
+                                                    </div>
+                                                    <p id="pe-leave-error" class="error-message" role="alert" hidden></p>
+                                                  </form>
+                                                  <div id="pe-leave-list" class="pe-workout-list" style="margin-top:10px"></div>
+                                                </details>
+                                                <h3 class="pe-section-title">近期校内运动抵扣流水</h3>
+                                                <div id="pe-workout-list" class="pe-workout-list"></div>
+                                              </div>
+                                            </dialog>
+                                            <dialog id="subject-dialog" class="plain-dialog subject-dialog" aria-labelledby="subject-title">
+                                              <h2 id="subject-title">指定分析对象</h2>
+                                              <p>先将视频停在人物清晰的画面，再点击练习者身体。系统将从这一画面开始跟踪分析。</p>
+                                              <canvas id="subject-canvas" tabindex="0" role="application" aria-label="点击练习者身体，或使用方向键移动选点后按回车"></canvas>
+                                              <p id="subject-pick-status" class="small muted" role="status">请选择画面中的练习者。</p>
+                                              <div class="dialog-actions"><button id="subject-confirm" class="button dark" type="button" disabled>确认对象</button><button id="subject-cancel" class="button subtle" type="button">取消</button></div>
+                                            </dialog>
+                                            <dialog id="classes-dialog" class="plain-dialog classes-dialog" aria-labelledby="classes-title">
+                                              <div>
+                                                <h2 id="classes-title">班级</h2>
+                                                <p class="small muted">只有主动分享的报告可供该班教师查看。邀请码请只交给需要加入的人；未成年人使用前须取得监护人授权。</p>
+                                                <div class="class-actions" id="class-create-block" hidden><label>班级名称 <input id="class-name" maxlength="40"></label><button id="class-create" class="button subtle" type="button">创建班级</button></div>
+                                                <div class="class-actions" id="class-join-block" hidden><label>邀请码 <input id="class-code" maxlength="100"></label><button id="class-join" class="button subtle" type="button">加入班级</button></div>
+                                                <p id="class-message" role="status" class="small muted"></p>
+                                                <div id="class-list"></div>
+                                                <div id="class-detail" aria-live="polite"></div>
+                                              </div>
+                                              <div class="dialog-actions"><button id="classes-close" class="button subtle" type="button">关闭</button></div>
+                                            </dialog>
+                                            <dialog id="share-dialog" class="plain-dialog" aria-labelledby="share-title">
+                                              <h2 id="share-title">分享这次报告</h2>
+                                              <p>确认后，该班教师可以查看报告、标注视频和关键帧，直到你撤回分享或报告到期。请先取得视频中人物的同意。</p>
+                                              <label class="account-field">选择班级<select id="share-class"></select></label>
+                                              <p id="share-message" class="error-message" role="alert"></p>
+                                              <div class="dialog-actions"><button id="share-confirm" class="button dark" type="button">确认分享</button><button id="share-cancel" class="button subtle" type="button">取消</button></div>
+                                            </dialog>
+                                            <dialog id="mobile-tips-dialog" class="plain-dialog guide-dialog" aria-labelledby="mobile-tips-title">
+                                              <div class="guide-dialog-head">
+                                                <h2 id="mobile-tips-title">拍摄小贴士</h2>
+                                                <button class="pe-close-btn" type="button" aria-label="关闭弹窗" onclick="this.closest('dialog').close()"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+                                                <div class="guide-dialog-body">
+                                                  <div id="mobile-tips-diagram" class="guide-svg-box"></div>
+                                                  <p id="mobile-tips-caption" class="small muted"></p>
+                                                  <ol id="mobile-tips-steps"></ol>
+                                                  <button id="mobile-tips-close" class="button dark" type="button">知道了</button></div>
+                                                </dialog>
+                                                <dialog id="camera-dialog" class="plain-dialog camera-dialog" aria-labelledby="camera-title">
+                                                  <h2 id="camera-title">拍摄练习视频</h2>
+                                                  <p class="small muted">请先允许访问摄像头，画面在本机预览；确认分析后才会上传视频。</p>
+                                                  <video id="camera-preview" autoplay muted playsinline aria-label="摄像头画面"></video>
+                                                  <p id="camera-status" class="small muted" role="status">正在启动摄像头…</p>
+                                                  <div class="dialog-actions"><button id="camera-record" class="button dark" type="button" disabled>开始拍摄</button><button id="camera-stop" class="button subtle" type="button" hidden>完成拍摄</button><button id="camera-cancel" class="text-button" type="button">取消</button></div>
+                                                </dialog>
+                                                <dialog id="history-dialog" class="plain-dialog classes-dialog" aria-labelledby="history-dialog-title">
+                                                  <h2 id="history-dialog-title">我的记录</h2>
+                                                  <section id="recent-analysis" class="recent-analysis" hidden aria-labelledby="recent-title">
+                                                    <div>
+                                                      <p id="recent-title" class="overline">最近一次分析</p>
+                                                      <strong id="recent-name"></strong>
+                                                      <p id="recent-meta" class="small muted"></p>
+                                                      <details class="record-details">
+                                                        <summary>记录详情</summary>
+                                                        <p id="recent-original" class="small muted"></p>
+                                                      </details>
+                                                    </div>
+                                                    <div class="recent-actions"><button id="open-recent" class="button subtle" type="button">查看报告</button><button id="delete-recent" class="text-button delete-trigger" type="button">删除</button></div>
+                                                  </section>
+                                                  <section id="account-history" class="recent-analysis account-history" hidden aria-labelledby="history-title">
+                                                    <div>
+                                                      <p id="history-title" class="overline">我的分析记录</p>
+                                                      <div class="history-controls"><label for="history-filter">筛选记录</label><select id="history-filter"><option value="all">全部记录</option><option value="review">可复核</option><option value="retake">建议重拍</option><option value="failed">分析未完成</option><option value="processing">分析中</option><option value="unavailable">报告暂不可用</option></select><span id="history-count" class="small muted" aria-live="polite"></span></div>
+                                                      <div id="history-list" aria-live="polite"></div>
+                                                    </div>
+                                                  </section>
+                                                  <div class="dialog-actions"><button id="history-close" class="button subtle" type="button">关闭</button></div>
+                                                </dialog>
+                                                <dialog id="account-dialog" class="plain-dialog" aria-labelledby="account-title">
+                                                  <div class="plain-dialog-head"><h2 id="account-title">登录或注册</h2><button id="account-close" class="pe-close-btn" type="button" aria-label="关闭弹窗"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+                                                  <p class="small muted">账号 3–32 位英文字母、数字或下划线；密码至少 10 位。忘记密码请找管理员领一个重置口令。</p>
+                                                  <button class="text-button privacy-trigger" type="button">视频处理说明</button>
+                                                  <form id="account-form"><label class="account-field">账号<input id="account-username" name="username" autocomplete="username" required minlength="3" maxlength="32"></label><label class="account-field">密码<span class="pw-wrap"><input id="account-password" name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="128"><button type="button" class="pw-toggle" data-pw="account-password" title="显示密码" aria-label="显示密码" aria-pressed="false">🙈</button></span></label><label class="account-field" id="account-invite-field" hidden>邀请码<input id="account-invite" name="invite_code" autocomplete="off" maxlength="64" placeholder="试用需填写管理员发的邀请码"></label>
+                                                    <p id="account-error" class="error-message" role="alert" hidden></p>
+                                                    <div class="dialog-actions"><button id="account-login" class="button dark" type="submit" value="login">登录</button><button id="account-register" class="button subtle" type="submit" value="register">注册</button></div>
+                                                  </form>
+                                                  <details id="reset-block" class="record-details">
+                                                    <summary>忘记密码？用重置口令改密码</summary>
+                                                    <label class="account-field">账号<input id="reset-username" autocomplete="username" maxlength="32"></label><label class="account-field">重置口令<input id="reset-code" autocomplete="off" maxlength="128"></label><label class="account-field">新密码<span class="pw-wrap"><input id="reset-password" type="password" autocomplete="new-password" minlength="10" maxlength="128"><button type="button" class="pw-toggle" data-pw="reset-password" title="显示密码" aria-label="显示密码" aria-pressed="false">🙈</button></span></label>
+                                                    <p id="reset-error" class="error-message" role="alert" hidden></p>
+                                                    <button id="reset-submit" class="button subtle" type="button">改密码</button>
+                                                    <p id="reset-status" class="small muted" role="status"></p>
+                                                  </details>
+                                                </dialog>
+                                                <dialog id="password-dialog" class="plain-dialog" aria-labelledby="password-title">
+                                                  <div class="plain-dialog-head"><h2 id="password-title">修改密码</h2><button id="password-close" class="pe-close-btn" type="button" aria-label="关闭弹窗"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+                                                  <p class="small muted">修改后，其他已登录的会话将退出；当前页面保持登录。密码至少 10 位，暂不支持找回。</p>
+                                                  <form id="password-form"><label class="account-field">当前密码<span class="pw-wrap"><input id="password-current" type="password" autocomplete="current-password" required maxlength="128"><button type="button" class="pw-toggle" data-pw="password-current" title="显示密码" aria-label="显示密码" aria-pressed="false">🙈</button></span></label><label class="account-field">新密码<span class="pw-wrap"><input id="password-new" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button type="button" class="pw-toggle" data-pw="password-new" title="显示密码" aria-label="显示密码" aria-pressed="false">🙈</button></span></label><label class="account-field">确认新密码<span class="pw-wrap"><input id="password-repeat" type="password" autocomplete="new-password" required minlength="10" maxlength="128"><button type="button" class="pw-toggle" data-pw="password-repeat" title="显示密码" aria-label="显示密码" aria-pressed="false">🙈</button></span></label>
+                                                    <p id="password-error" class="error-message" role="alert" hidden></p>
+                                                    <div class="dialog-actions"><button id="password-save" class="button dark" type="submit">保存新密码</button></div>
+                                                  </form>
+                                                </dialog>
+                                                <dialog id="mode-dialog" class="plain-dialog" aria-labelledby="mode-title">
+                                                  <h2 id="mode-title">确认篮球投篮方式</h2>
+                                                  <p id="mode-hint" role="status">正在确认画面。</p>
+                                                  <p class="small muted">仅篮球项目区分站姿与无障碍坐姿分支；当前无障碍轮椅分支正在标定中。</p>
+                                                  <div class="mode-options"><button id="confirm-standing" class="button subtle" type="button">站姿投篮</button><button id="confirm-wheelchair" class="button subtle" type="button">轮椅坐姿投篮</button><button id="confirm-seated-other" class="button subtle" type="button">其他坐姿投篮</button></div>
+                                                  <button id="mode-later" class="text-button" type="button">稍后选择</button></dialog>
+                                                  <dialog id="privacy-dialog" class="plain-dialog" aria-labelledby="privacy-title">
+                                                    <h2 id="privacy-title">视频如何处理</h2>
+                                                    <p class="privacy-line"><span id="privacy-summary">正在确认视频保存策略…</span> <button id="privacy-retry" class="text-button" type="button" hidden>重试</button></p>
+                                                    <div id="privacy-details">
+                                                      <p>正在确认服务器保存策略。</p>
+                                                    </div>
+                                                    <button id="privacy-close" class="button dark" type="button">知道了</button></dialog>
+                                                    <dialog id="delete-dialog" class="plain-dialog" aria-labelledby="delete-title">
+                                                      <h2 id="delete-title">删除这次分析？</h2>
+                                                      <p>将删除本次上传的视频、标注视频、关键帧和报告。你手机或电脑上的原文件不会被删除。</p>
+                                                      <p>删除后无法恢复；若分析仍在进行，会先停止访问，待工作线程结束后清理文件。</p>
+                                                      <p id="delete-error" class="error-message" hidden role="alert"></p>
+                                                      <div class="dialog-actions"><button id="delete-cancel" class="button subtle" type="button">保留</button><button id="delete-confirm" class="button primary" type="button">删除本次内容</button></div>
+                                                    </dialog>
+                                                    <div id="status-message" class="status-message" role="status" hidden></div>
+                                                  </body></html>

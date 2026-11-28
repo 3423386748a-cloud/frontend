@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" fill="none">
+<title>机位示意与安全取景框</title><desc>左侧是俯视机位，相机在投篮方向的侧面；右侧取景框中只保留一人，举手与双脚都在框内。</desc>
+<g font-family="Arial,Microsoft YaHei,sans-serif" font-size="10" fill="#62686d">
+<text x="10" y="17" fill="#202326">机位示意</text><text x="10" y="34">俯视 · 从侧面拍</text>
+<text x="180" y="17" fill="#202326">安全取景框</text><text x="180" y="34">举手与双脚都在框内</text>
+<text x="91" y="62">投篮方向</text><text x="48" y="177">相机</text><text x="180" y="192">只保留一名投篮者</text>
+</g>
+<g stroke="#565e64" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M164 12V186" stroke="#dce0e3"/>
+<circle cx="63" cy="85" r="10"/><path d="M137 72V98M137 75H150V92H137"/>
+<path d="M63 101V134" stroke="#b64229" stroke-dasharray="3 4"/>
+<path d="M81 85H124M118 80L124 85L118 90" stroke="#b64229"/>
+<rect x="51" y="142" width="24" height="16" rx="1" stroke="#b64229"/><path d="M75 147L84 143V157L75 153" stroke="#b64229"/>
+<rect x="182" y="46" width="120" height="128" stroke="#b64229" stroke-dasharray="4 4"/>
+<circle cx="242" cy="91" r="9"/>
+<path d="M242 101V130M242 107L222 94L216 65M242 107L263 92L269 60M242 130L231 160H224M242 130L254 160H261"/>
+</g></svg>
