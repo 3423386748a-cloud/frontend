@@ -182,6 +182,8 @@ frontend/
 
 ---
 
+---
+
 ## 五、2026-11-28 新增后端接口契约（按学期查历史 · 学生体测成绩 · 细分运动与新增动作）
 
 以下 3 组后端接口已全部开发完成并部署至线上测试环境 `http://42.193.122.115:8000`（本地 `python dev_server.py` 自动代理可用）：
@@ -312,3 +314,7 @@ frontend/
    }
    ```
 4. **体测反复测自动取最高分**：`GET /api/fitness/my-records` 中每项 `items[*]` 已新增 **`best`** 对象（自动保留该项历史最高国标分/最高训练分的完整记录），前端可直接展示「最佳成绩」卡片。
+5. **引体向上细粒度犯规核验 `foul_audit`**（随引体向上报告返回）：
+   - `hand_released_terminated` / `terminated_time`：单手或双手松开单杠持续 ≥0.4 秒自动终止后续计数；
+   - `jump_assisted_count` / `foot_touchdown_count`：蹬地跳拉借力自动剔除不计入有效次数，中途脚点地标出提示；
+   - `initial_hang_image` / `grip_zoom_image` / `grip_status` / `grip_foul`：自动留存首次悬垂全身图与双腕握杠放大图供核对正反手（接入视觉模型判定首次为反手时自动置 0 分无效）。
