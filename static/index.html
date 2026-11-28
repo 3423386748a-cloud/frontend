@@ -1,8 +1,8 @@
 ﻿<!doctype html>
 <html lang="zh-CN"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>高校智体 · 高校体育动作复核与过程性评价</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/css-v2/bundle.css?v=20261127j">
-  <script defer src="/vendor/echarts.min.js"></script><script defer src="/app.js?v=20261127j"></script><script defer src="/multisport.js?v=20261127j"></script><script defer src="/attendance.js?v=20261127j"></script>
+  <title>高校智体 · 高校体育动作复核与过程性评价</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/css-v2/bundle.css?v=20261128a">
+  <script defer src="/vendor/echarts.min.js"></script><script defer src="/app.js?v=20261128a"></script><script defer src="/multisport.js?v=20261128a"></script><script defer src="/attendance.js?v=20261128a"></script>
 </head><body class="cover-active">
 <header class="site-header"><a class="wordmark" href="/" aria-label="高校智体 首页"><strong class="wordmark-name" aria-hidden="true"><svg class="brand-emblem" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" focusable="false"><rect x="2" y="2" width="16" height="16" rx="4"/><path d="M5.5 13.5c2.5-4 5.5-6 9-6.5"/></svg><span class="logo-word">高校智体</span></strong><span>高校体育动作复核与过程评价</span></a>
   <div class="account-header"><button class="text-button privacy-trigger" type="button">视频说明</button><span id="account-name" class="header-note">未登录</span><button id="account-open" class="text-button" type="button">登录 / 注册</button><button id="process-eval-open" class="text-button" type="button" hidden>过程评价</button><button id="classes-open" class="text-button" type="button" hidden>班级</button><button id="history-open" class="text-button" type="button" hidden>我的记录</button><button id="account-logout" class="text-button" type="button" hidden>退出</button></div>
@@ -68,13 +68,15 @@
                     <p id="file-name" class="small muted"></p>
                   </details>
                   <p id="file-meta"></p>
-                  <div id="clip-controls" class="clip-controls" hidden><strong>选择练习片段</strong>
-                    <p class="small muted">可选：设置开始和结束时间，只保留一次完整动作或连续练习片段</p>
-                    <div class="clip-row"><label>开始（秒）<input id="clip-start" type="number" min="0" step="0.01" inputmode="decimal"></label><button id="mark-start" class="text-button" type="button" aria-label="将当前画面设为片段开始">用当前画面</button></div>
-                    <div class="clip-row"><label>结束（秒）<input id="clip-end" type="number" min="0" step="0.01" inputmode="decimal"></label><button id="mark-end" class="text-button" type="button" aria-label="将当前画面设为片段结束">用当前画面</button></div>
-                    <div class="clip-actions"><button id="preview-clip" class="button subtle" type="button">预览片段（不分析）</button><button id="check-clip" class="button subtle" type="button">检查所选片段</button></div>
-                    <p id="clip-preview-status" class="small muted" role="status"></p>
-                    <p class="small muted">只分析所选片段；完整原视频仍会上传并按保存规则处理</p>
+                  <div id="clip-controls" class="clip-controls" hidden>
+                    <details id="clip-details" class="record-details">
+                      <summary>手动截取片段（可选，默认自动抓关键帧分析整段）</summary>
+                      <p class="small muted">如视频较长，可手动设起止时间；直接拍好一段完整动作时无需设置，直接点下方开始分析即可。</p>
+                      <div class="clip-row"><label>开始（秒）<input id="clip-start" type="number" min="0" step="0.01" inputmode="decimal"></label><button id="mark-start" class="text-button" type="button" aria-label="将当前画面设为片段开始">用当前画面</button></div>
+                      <div class="clip-row"><label>结束（秒）<input id="clip-end" type="number" min="0" step="0.01" inputmode="decimal"></label><button id="mark-end" class="text-button" type="button" aria-label="将当前画面设为片段结束">用当前画面</button></div>
+                      <div class="clip-actions"><button id="preview-clip" class="button subtle" type="button">预览片段（不分析）</button><button id="check-clip" class="button subtle" type="button">检查所选片段</button></div>
+                      <p id="clip-preview-status" class="small muted" role="status"></p>
+                    </details>
                   </div>
                   <div id="file-check" class="preflight-note" aria-live="polite"></div>
                   <p id="mode-status" class="small muted" aria-live="polite"></p>

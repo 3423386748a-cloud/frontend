@@ -105,11 +105,29 @@ function selectFile(file) {
   text('file-name', file.name); text('file-meta', `${(file.size / 1024 / 1024).toFixed(1)} MB · 已选择`);
   $('file-preview').hidden = false; $('file-preview').src = state.objectUrl;
   $('file-selection').hidden = false; $('choose-video').hidden = true;
-  $('hand-control').hidden=false;
+  const curMeta = typeof window.getCurrentSportAction === 'function' ? window.getCurrentSportAction() : null;
+  const supportsHand = curMeta ? !!curMeta.action?.supports_hand : true;
+  const handLabelEl = $('hand-control')?.querySelector('label');
+  if (handLabelEl && curMeta?.action?.hand_label) handLabelEl.textContent = curMeta.action.hand_label;
+  $('hand-control').hidden = !supportsHand;
+  if (!state.shootingMode) {
+    state.shootingMode = (curMeta?.action?.id === 'wheelchair_shooting') ? 'wheelchair' : 'standing';
+  }
   $('clear-file').hidden = false; updateAnalyzeEnabled();
 }
 function updateAnalyzeEnabled() {
-  const action = state.file && state.clipDirty ? {disabled:true,label:'请先检查所选片段'} : selectionAction(state.file, state.durationValid, state.checkStatus, !!state.privacy, state.shootingMode, !!state.subjectPoint);
+  const curMeta = typeof window.getCurrentSportAction === 'function' ? window.getCurrentSportAction() : null;
+  const isBasketballShooting = !state.selectedSport || (state.selectedSport === 'basketball' && (!state.selectedAction || state.selectedAction === 'shooting'));
+  let action;
+  if (state.file && state.clipDirty) {
+    action = {disabled:true,label:'请先检查所选片段'};
+  } else if (state.file && !isBasketballShooting) {
+    if (!state.durationValid) action = {disabled:false,label:'重新选择视频'};
+    else if (!state.privacy) action = {disabled:true,label:'等待确认保存策略'};
+    else action = {disabled:false,label:`开始分析${curMeta?.action?.short_name ? ' · ' + curMeta.action.short_name : ''} →`};
+  } else {
+    action = selectionAction(state.file, state.durationValid, state.checkStatus, !!state.privacy, state.shootingMode, !!state.subjectPoint);
+  }
   $('analyze-btn').disabled=action.disabled; text('analyze-btn',action.label);
 }
 function selectionAction(file, durationValid, checkStatus, privacyReady, mode='standing', selectedSubject=false) {
@@ -195,8 +213,11 @@ async function checkSelectedVideo() {
     if(generation!==state.selectionGeneration || controller!==state.checkController)return;
     state.checkStatus='unavailable';$('file-check').dataset.state='unavailable';
     text('file-check', error?.serverDetail ? error.serverDetail : state.shootingMode && state.shootingMode!=='standing' ? '坐姿模式的入镜检查和报告尚未完成验证，暂不能分析。' : '未完成抽帧检查，尚不能确认人数和入镜情况。可重新检查，或自行确认侧面、全身、单人后继续；完整分析仍可能提示重拍。');
-    $('retry-check').hidden=!state.metadataReady; $('change-mode').hidden=false; updateAnalyzeEnabled();
-    if(!state.shootingMode)openModeDialog();
+    $('retry-check').hidden=!state.metadataReady;
+    const isBball = !state.selectedSport || state.selectedSport === 'basketball';
+    $('change-mode').hidden = !isBball;
+    updateAnalyzeEnabled();
+    if(isBball && !state.shootingMode)openModeDialog();
   } finally {clearTimeout(timer);}
 }
 $('retry-check').addEventListener('click',checkSelectedVideo);
@@ -332,13 +353,17 @@ $('file-preview').addEventListener('loadedmetadata', () => {
   const duration = $('file-preview').duration;
   text('file-meta', `${(state.file.size/1024/1024).toFixed(1)} MB · ${numeric(duration) ? seconds(duration) : '时长由后端读取'}`);
   state.durationValid = numeric(duration) && duration>=0.5 && duration<=60; state.metadataReady=true;
-  if(state.durationValid){$('clip-start').value='0.00';$('clip-end').value=duration.toFixed(2);$('clip-controls').hidden=false;state.clip={start:0,end:Number(duration.toFixed(2))};state.clipDirty=false;}
-  if (!state.durationValid) {state.checkStatus='retake';$('file-check').dataset.state='retake';text('file-check','请选择 0.5–60 秒的视频并保留一次完整投篮。');showError('视频时长不足 0.5 秒、超过 60 秒或无法读取。');}
-  else checkSelectedVideo();
+  if(state.durationValid){$('clip-start').value='0.00';$('clip-end').value=duration.toFixed(2);$('clip-controls').hidden=false;if($('clip-details'))$('clip-details').open=false;state.clip={start:0,end:Number(duration.toFixed(2))};state.clipDirty=false;}
+  if (!state.durationValid) {state.checkStatus='retake';$('file-check').dataset.state='retake';text('file-check','请选择 0.5–60 秒的视频。');showError('视频时长不足 0.5 秒、超过 60 秒或无法读取。');}
+  else {
+    const isBball = !state.selectedSport || state.selectedSport === 'basketball';
+    if (isBball) checkSelectedVideo();
+    else { state.checkStatus='ready'; $('file-check').dataset.state='ready'; text('file-check','视频已就绪，后端将自动抓取关键帧并完成分析，直接点击下方“开始分析”即可。'); }
+  }
   updateAnalyzeEnabled();
 });
 $('file-preview').addEventListener('error', () => {
-  if (state.file) { state.checkController?.abort();state.clip=null;state.clipDirty=false;$('clip-controls').hidden=true;state.checkStatus='unavailable';$('file-check').dataset.state='unavailable';$('retry-check').hidden=true;$('change-mode').hidden=false;updateAnalyzeEnabled();text('file-check','当前编码不能在浏览器中抽帧，未检查人数和身体入镜情况。可换用 H.264 编码 MP4，或交由后端完整分析。');$('file-preview').hidden = true; text('file-meta', `${(state.file.size/1024/1024).toFixed(1)} MB · 当前浏览器不能预览此编码，仍可提交后端分析；推荐使用 H.264 编码的 MP4。`);if(!state.shootingMode)openModeDialog(); }
+  if (state.file) { state.checkController?.abort();state.clip=null;state.clipDirty=false;state.durationValid=true;$('clip-controls').hidden=true;state.checkStatus='unavailable';$('file-check').dataset.state='unavailable';$('retry-check').hidden=true;const isBball = !state.selectedSport || state.selectedSport === 'basketball';$('change-mode').hidden=!isBball;updateAnalyzeEnabled();text('file-check','当前编码不能在浏览器中预览，可直接提交由后端自动抽帧完成完整分析。');$('file-preview').hidden = true; text('file-meta', `${(state.file.size/1024/1024).toFixed(1)} MB · 当前浏览器不能预览此编码，可直接提交后端分析；推荐使用 H.264 编码的 MP4。`);if(isBball && !state.shootingMode)openModeDialog(); }
 });
 
 function beginLoading() {

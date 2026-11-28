@@ -581,8 +581,8 @@
     const handControl = byId('hand-control');
     const handLabel = handControl ? handControl.querySelector('label') : null;
     if (handLabel && action.hand_label) handLabel.textContent = action.hand_label;
-    if (handControl && typeof state !== 'undefined' && state.file) {
-      handControl.hidden = !action.supports_hand;
+    if (handControl && typeof state !== 'undefined') {
+      handControl.hidden = !(state.file && action.supports_hand);
     }
 
     const accNote = byId('accessibility-branch-note');
@@ -600,6 +600,8 @@
 
     if (typeof updateAnalyzeEnabled === 'function') updateAnalyzeEnabled();
   }
+
+  window.getCurrentSportAction = () => getSelected();
 
   function renderSportPicker() {
     const grid = byId('sport-grid');
