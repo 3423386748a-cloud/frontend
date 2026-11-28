@@ -184,6 +184,8 @@ frontend/
 
 ---
 
+---
+
 ## 五、2026-11-28 新增后端接口契约（按学期查历史 · 学生体测成绩 · 细分运动与新增动作）
 
 以下 3 组后端接口已全部开发完成并部署至线上测试环境 `http://42.193.122.115:8000`（本地 `python dev_server.py` 自动代理可用）：
@@ -318,3 +320,25 @@ frontend/
    - `hand_released_terminated` / `terminated_time`：单手或双手松开单杠持续 ≥0.4 秒自动终止后续计数；
    - `jump_assisted_count` / `foot_touchdown_count`：蹬地跳拉借力自动剔除不计入有效次数，中途脚点地标出提示；
    - `initial_hang_image` / `grip_zoom_image` / `grip_status` / `grip_foul`：自动留存首次悬垂全身图与双腕握杠放大图供核对正反手（接入视觉模型判定首次为反手时自动置 0 分无效）。
+
+---
+
+### 5.5 账号绑定性别/年级防作弊 + 教师端班级体测查分/登分接口
+
+1. **性别与年级绑定注册账号（防止男生选女生标准刷高分）**：
+   - **`POST /api/account/register`**：请求 JSON 新增可选字段 **`gender`**（`"male"` / `"female"`，也兼容 `"男"` / `"女"`）与 **`grade_group`**（`"lower"` 大一大二 / `"upper"` 大三大四），注册时写入账号表并永久锁定。
+   - **`GET /api/account/me`、`POST /api/account/login`、`POST /api/account/register`**：返回体均新增 **`gender`** 与 **`grade_group`** 字段。
+   - **`POST /api/account/fitness-profile`**（老账号一次性补录）：若老学生账号尚未填写性别或年级，可调此接口补填一次并锁定；已锁定的字段学生自行修改会返回 HTTP `400` 拒绝（仅允许授课教师更正）。
+   - **后端强制兜底**：学生调用 `POST /api/analyze` 或 `POST /api/analyze-pose` 提交 `sport=fitness_test` 时，后端**无视请求表单里的性别/年级参数，强制使用该学生账号绑定的 `gender` 与 `grade_group` 查国标表**。
+   - **前端配合**：
+     - 学生注册弹窗增加「性别（男/女）」「年级（大一大二 / 大三大四）」必填选择；
+     - 体测上传页**彻底去掉**性别与年级下拉框（改为只读展示账号绑定信息，若老账号未完善则弹窗一次性补录）；
+     - 教师端（`role === 'coach'`）**隐藏体测视频上传窗口**，在体测板块直接展示班级体测查分/登分表。
+2. **教师端班级体测成绩总表 & 线下项目登分接口**：
+   - **`GET /api/classes/{class_id}/fitness-records?term=`**（仅该班授课教师可访问）：
+     - 汇总全班每个学生的账号 `gender`/`grade_group`、5 项 AI 体测自动取最高分（含 `identity_guard` 核验状态）、以及教师手工登记/复核的 8 项体测全表（5 项 AI + 3 项线下：`bmi`、`run_50m`、`endurance_run`）。
+     - 响应字段：`class_id`、`class_name`、`term`、`available_terms`、`items_catalog`（8 项目录）、`students_count`、`rows`（含每生 `ai_items`、`manual_records`、`final_items`、`tested_count`、`avg_national_score`）。
+   - **`PUT /api/classes/{class_id}/fitness-records/{user_id}`**（仅该班授课教师可操作）：
+     - 请求 JSON：`{ "term": "2026秋季", "item_key": "run_50m", "raw_value": 7.1, "national_score": 85, "level": "良好", "note": "田径场实测", "gender": null, "grade_group": null }`
+     - 若登记的是 5 项 AI 体测之一且只传 `raw_value` 不传 `national_score`，后端会根据该生锁定的性别与年级自动查《国家学生体质健康标准（2014）》换算单项分与等级；同时支持教师在登记表里顺手更正学生填错的 `gender` / `grade_group`。
+   - **`GET /api/fitness/my-records?term=`**（学生端同步增强）：新增返回 `gender`、`grade_group`、`profile_locked` 与 `manual_records`（教师帮学生登记的 50 米、BMI、耐力跑等线下体测成绩也会同步显示在学生个人体测页）。
