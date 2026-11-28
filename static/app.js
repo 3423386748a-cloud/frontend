@@ -486,9 +486,10 @@ $('coach-to-shoot')?.addEventListener('click', () => returnToUpload());
 
 function returnToUpload() {
   state.generation++; clearInterval(state.timer); $('result-video').pause(); $('standard-video').pause();
+  if ($('sync-original')) $('sync-original').pause();
   if (state.chart) { state.chart.dispose(); state.chart = null; }
   state.report = null; state.task = null; state.taskInfo = null;
-  ['result-video','standard-video'].forEach(id=>{$(id).removeAttribute('src');$(id).load();});
+  ['result-video','standard-video','sync-original'].forEach(id=>{const el=$(id); if(el){el.removeAttribute('src');el.removeAttribute('data-src');el.load();}});
   $('keyframe-image').removeAttribute('src');
   history.replaceState(null, '', location.pathname); clearFile(); showPage('upload-page'); loadRecent();
 }
@@ -652,15 +653,35 @@ function seek(time, scroll=false) {
   });
 })();
 function setupVideos(report, taskId) {
-  const primary = $('result-video'), reference = $('standard-video');
-  primary.pause(); reference.pause(); state.pendingSeek = report.release_time;
-  primary.src = `/api/video/${encodeURIComponent(report.annotated_video || taskId + '.mp4')}`;
+  const primary = $('result-video'), reference = $('standard-video'), original = $('sync-original');
+  primary.pause(); reference.pause(); if (original) original.pause();
+  state.pendingSeek = report.release_time;
+  const wantAnnotated = `/api/video/${encodeURIComponent(report.annotated_video || taskId + '.mp4')}`;
+  primary.src = wantAnnotated;
+  primary.setAttribute('data-src', wantAnnotated);
+  if (original && taskId) {
+    const wantOriginal = `/api/source/${encodeURIComponent(taskId)}`;
+    const clipStart = (report.source_segment && report.source_segment.start_time) || 0;
+    const releaseAt = Math.max(0.1, Number(report.release_time) || 0.5);
+    original.setAttribute('data-src', wantOriginal);
+    original.src = wantOriginal;
+    original.load();
+    original.addEventListener('loadedmetadata', () => {
+      const target = Math.min(releaseAt + clipStart, Math.max(0.1, (original.duration || 2) - 0.1));
+      try { original.currentTime = target; } catch (e) {}
+    }, { once: true });
+  }
   const referenceName = report.reference?.video || report.standard_reference_video;
-  reference.src = `/api/video/${encodeURIComponent(referenceName)}`;
+  if (referenceName) {
+    reference.src = `/api/video/${encodeURIComponent(referenceName)}`;
+  } else {
+    reference.removeAttribute('src');
+    reference.load();
+  }
   text('user-video-label', '骨架标注'); text('reference-kind', report.reference?.is_simulated ? '模拟动画 · 非真人录像' : '参考视频 · 机位未配准');
   text('reference-note', `${report.reference?.name || '动作模板'}。${report.reference?.is_simulated ? '由预设角度曲线生成，不是球星实拍或经验证的标准动作。' : '请确认参考来源和拍摄视角。'}`);
   $('video-seek').max = Math.max(0,(report.total_frames-1)/report.fps); $('video-seek').step = 1/report.fps;
-  $('speed-selector').value = '1'; primary.playbackRate = 1; $('video-error').hidden = true;
+  $('speed-selector').value = '1'; primary.playbackRate = 1; if (original) original.playbackRate = 1; $('video-error').hidden = true;
   ['user','reference'].forEach(name => { $(name+'-zoom').value = '1'; $(name+'-zoom-value').value = '1.0×'; });
   primary.style.transform = reference.style.transform = 'scale(1)';
 }
@@ -1919,8 +1940,9 @@ function buildTopVideoPair() {
   const row = document.createElement('div');
   row.style.cssText = 'display:flex;gap:8px;align-items:flex-start';
 
-  // 模板骨骼面板（最左）：纯线条，无人物画面
+  // 模板骨骼面板（最左）：纯线条，无人物画面（仅篮球显示）
   const tplWrap = document.createElement('div');
+  tplWrap.id = 'template-skeleton-wrap';
   tplWrap.style.cssText = 'flex:0 0 34%;min-width:0';
   tplWrap.innerHTML =
     '<canvas id="template-canvas" width="300" height="420" aria-label="职业球员模板骨骼" ' +
@@ -1982,13 +2004,13 @@ function buildTopVideoPair() {
   }, { once: true });
   window.seekPairToRelease = true;
 
-  // 原片与骨骼同步：分析片段可能从原片中间开始，需要加偏移量
-  const clipOffset = (state.report && state.report.source_segment && state.report.source_segment.start_time) || 0;
+  // 原片与骨骼同步：每次从当前 state.report 动态读取片段偏移量（避免二次查看报告沿用旧闭包）
+  const getClipOffset = () => (state.report && state.report.source_segment && state.report.source_segment.start_time) || 0;
   const speed = document.getElementById('speed-selector');
   // 骨骼时间 -> 原片时间
-  const toOriginal = t => Math.max(0, t + clipOffset);
+  const toOriginal = t => Math.max(0, t + getClipOffset());
   // 原片时间 -> 骨骼时间
-  const toAnnotated = t => Math.max(0, t - clipOffset);
+  const toAnnotated = t => Math.max(0, t - getClipOffset());
   const sync = () => { try { original.currentTime = toOriginal(annotated.currentTime || 0); } catch (e) {} };
   // 播放中持续纠偏：换算后偏差超过 0.12 秒就把原片拉回同一时刻
   annotated.addEventListener('timeupdate', () => {

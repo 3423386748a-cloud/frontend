@@ -757,6 +757,8 @@
     const isBball = sportId === 'basketball';
     const openCompare = byId('open-compare');
     if (openCompare) openCompare.hidden = !isBball;
+    const tplWrap = byId('template-skeleton-wrap');
+    if (tplWrap) tplWrap.hidden = !isBball;
     const tplSelect = byId('template-select');
     const tplLabel = byId('template-label');
     if (tplSelect) tplSelect.hidden = !isBball;
