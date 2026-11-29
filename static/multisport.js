@@ -709,7 +709,8 @@
             parts.push(`正手 ${rep.breakdown.forehand || 0} 拍 · 反手 ${rep.breakdown.backhand || 0} 拍`);
           }
           if (rep.breakdown.valid != null) {
-            parts.push(`有效 ${rep.breakdown.valid} 次 · 不完整 ${rep.breakdown.incomplete || 0} 次`);
+            const jmp = rep.breakdown.jump_assisted ? ` · 跳拉/借力剔除 ${rep.breakdown.jump_assisted} 次` : '';
+            parts.push(`有效 ${rep.breakdown.valid} 次 · 不完整 ${rep.breakdown.incomplete || 0} 次${jmp}`);
           }
         }
         repCard.hidden = false;
