@@ -186,6 +186,8 @@ frontend/
 
 ---
 
+---
+
 ## 五、2026-11-28 新增后端接口契约（按学期查历史 · 学生体测成绩 · 细分运动与新增动作）
 
 以下 3 组后端接口已全部开发完成并部署至线上测试环境 `http://42.193.122.115:8000`（本地 `python dev_server.py` 自动代理可用）：
@@ -342,3 +344,32 @@ frontend/
      - 请求 JSON：`{ "term": "2026秋季", "item_key": "run_50m", "raw_value": 7.1, "national_score": 85, "level": "良好", "note": "田径场实测", "gender": null, "grade_group": null }`
      - 若登记的是 5 项 AI 体测之一且只传 `raw_value` 不传 `national_score`，后端会根据该生锁定的性别与年级自动查《国家学生体质健康标准（2014）》换算单项分与等级；同时支持教师在登记表里顺手更正学生填错的 `gender` / `grade_group`。
    - **`GET /api/fitness/my-records?term=`**（学生端同步增强）：新增返回 `gender`、`grade_group`、`profile_locked` 与 `manual_records`（教师帮学生登记的 50 米、BMI、耐力跑等线下体测成绩也会同步显示在学生个人体测页）。
+
+---
+
+### 5.6 师生消息功能（私聊 + 班级群）正式接口（已上线）
+
+完全按《师生消息功能：后端对接建议》协议实现并已部署上线，所有接口复用现有 Cookie / Bearer 登录鉴权，发送人与时间（北京时间 `YYYY-MM-DD HH:MM`）均由服务端生成，每次读写均实时校验班级成员身份（退班即刻收回访问权限）：
+
+1. **`GET /api/messages/contacts`**
+   - 返回：`{ "classes": [{ "class_id": "...", "class_name": "...", "role": "teacher|member", "members": [{ "user_id": "...", "name": "...", "role": "student|coach" }] }] }`
+   - 权限隔离：学生仅返回同班授课教师；教师仅返回自己所带班级的学生。
+2. **`GET /api/messages/conversations`**
+   - 返回：`{ "conversations": [{ "id": "...", "type": "direct|group", "class_id": "...", "class_name": "...", "title": "...", "peer_user_id": "...|null", "peer_name": "...|null", "last_message": "...", "last_message_at": "2026-11-30 18:15", "unread_count": 0 }] }`
+   - 按最新消息倒序排列，仅返回当前仍具成员资格的会话。
+3. **`POST /api/messages/conversations`**
+   - 请求：`{ "type": "direct|group", "class_id": "...", "user_id": "...|null" }`（群聊时 `user_id` 传 `null`）
+   - 返回：`{ "conversation": { "id": "...", "type": "...", "title": "...", "last_message": "...", "unread_count": 0 } }`
+   - 幂等复用：同一班级群、同一班级内同一对师生重复请求始终返回同一个 `conversation.id`，不产生副本；跨班或学生间私聊返回 `403`。
+4. **`GET /api/messages/conversations/{conversation_id}/messages?limit=100&before_id=`**
+   - 返回：`{ "conversation": {...}, "messages": [{ "id": 1, "sender_id": "...", "sender_name": "...", "content": "...", "created_at": "2026-11-30 18:15", "timestamp": 1796000000.0, "is_mine": true }], "has_more": false, "next_before_id": null }`
+   - 按发送时间正序返回；默认拉取最新 100 条（上限 200），支持传 `before_id` 向上翻页加载更早历史；打开最新一页自动标记已读（清零 `unread_count`）。
+5. **`POST /api/messages/conversations/{conversation_id}/messages`**
+   - 请求：`{ "content": "..." }`（去首尾空白后须 1–2000 字，超长或为空返回 `400`）
+   - 返回：`{ "status": "sent", "message": { "id": 2, "sender_id": "...", "sender_name": "...", "content": "...", "created_at": "2026-11-30 18:16", "is_mine": true } }`
+6. **关于建议文档里待确认的 4 项约定**：
+   - **分页**：`GET .../messages` 已原生支持 `?limit=100&before_id=<首条消息id>`，返回 `has_more` 与 `next_before_id`。
+   - **未读状态**：服务端持久化 `message_reads`，`GET /api/messages/conversations` 已返回每个会话的 `unread_count`，进入会话加载消息时自动清零。
+   - **历史保留期限**：消息随账号与班级长期保存在服务端持久化 SQLite 库（不随 24 小时视频清理任务删除）。
+   - **群成员变动规则**：退班后即时生效，退班学生无法再读取或发送该班班级群及该班师生私聊（接口返回 `403` 且会话自动从列表隐藏）。
+   - **工作台待办复核**：`GET /api/classes/{class_id}/exams` 已严格按当前登录 `user_id` 隔离 `my_submission`；`GET /api/classes/{class_id}/dashboard` 与 `POST /api/classes/{class_id}/exams` 均已就绪可用。
