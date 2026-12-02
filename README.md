@@ -399,3 +399,5 @@ frontend/
    - `GET / PUT /api/classes/{class_id}/org-roles/{user_id}`（校队/协会 `level1` / `level2` / `member` 授权）；`POST /api/classes/{class_id}/activities` & `GET /api/activities` & `POST /api/activities/{id}/register`（校园活动发布与报名）。
    - `POST / GET /api/seals`（电子章录入）、`POST /api/activities/{id}/certificates`（一级权限拟稿）、`PUT /api/certificates/{id}/approve`（教师选章盖章签发）、`GET /api/my-certificates`。
    - `POST /api/classes/{class_id}/quizzes/import`（上传 `.docx` / `.pdf` / `.txt` 自动解析生成题库）、`GET /api/classes/{class_id}/quizzes`、`GET /api/quizzes/{id}?practice=false`、`POST /api/quizzes/{id}/attempts`（限时/限次，`tab_switched: true` 触发强制交卷）。
+6. **证明材料受权预览/下载**
+   - `GET /api/files/{category}/{filename}`（需登录；`category` 支持 `certs` / `exemptions` / `leave_proofs` / `seals`）：仅允许本人、对应任课教师或管理员查看下载，非本人学生返回 `403`，响应头附 `Cache-Control: private, no-store`。
