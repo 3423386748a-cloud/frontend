@@ -188,6 +188,8 @@ frontend/
 
 ---
 
+---
+
 ## 五、2026-11-28 新增后端接口契约（按学期查历史 · 学生体测成绩 · 细分运动与新增动作）
 
 以下 3 组后端接口已全部开发完成并部署至线上测试环境 `http://42.193.122.115:8000`（本地 `python dev_server.py` 自动代理可用）：
@@ -373,3 +375,27 @@ frontend/
    - **历史保留期限**：消息随账号与班级长期保存在服务端持久化 SQLite 库（不随 24 小时视频清理任务删除）。
    - **群成员变动规则**：退班后即时生效，退班学生无法再读取或发送该班班级群及该班师生私聊（接口返回 `403` 且会话自动从列表隐藏）。
    - **工作台待办复核**：`GET /api/classes/{class_id}/exams` 已严格按当前登录 `user_id` 隔离 `my_submission`；`GET /api/classes/{class_id}/dashboard` 与 `POST /api/classes/{class_id}/exams` 均已就绪可用。
+
+---
+
+### 5.7 2026-12-02 PRD P0 后端全量接口（已上线）
+
+以下接口已全部上线至 `http://42.193.122.115:8000`：
+
+1. **体测满血版（完整 8 项国标总评 · 性别过滤 · 出画严判 · 免测 · DDL）**
+   - `GET /api/fitness/my-records?term=`：自动按学生锁定性别过滤项目（男隐仰卧起坐/800米、女隐引体向上/1000米），每项 `attempts` 第一条恒为历史最佳成绩，附带官方 100 分加权 `national_total`（BMI 15% + 肺活量 15% + 50米 20% + 体前屈 10% + 跳远 10% + 引体/仰卧 10% + 耐力跑 20%）、`exempted` 免测状态与 `ddl_at`。
+   - `POST /api/fitness/exemptions`（`multipart/form-data`：`diagnosis` + `application` + `reason` + `term`）、`GET /api/fitness/exemptions`、`PUT /api/fitness/exemptions/{id}/review`（审核通过即标记免测）。
+   - `GET / PUT /api/fitness/settings`（配置学期体测 `ddl_at` 截止时间、`block_web_upload` 禁网页直传体测开关、`strict_out_of_frame` 头/手/脚出画严判开关）；`GET /api/fitness/admin/roster`（校管/教师查全量学生体测与免测名单）。
+2. **账号完整档案 · 游客/毕业生身份 · 交换生学籍变更**
+   - `GET / PUT /api/account/profile`（真实姓名、昵称、学校、学院、专业班级、学号、部门、年龄、电话、紧急联系人、身高体重及自动 BMI）；`POST /api/account/register` 同步支持传入上述字段与 `role: "guest"`（`guest_type: "visitor"|"graduate"|"merchant"`）。
+   - `POST /api/account/teacher-cert`（教师上传工作证）、`POST /api/admin/teachers/{user_id}/verify`、`POST /api/admin/users/{user_id}/graduate`（毕业自动转为游客）。
+   - `POST / GET /api/account/exchange-requests`、`PUT /api/admin/exchange-requests/{id}/review`（审核通过自动切换 `school_name`；入班自动校验同校限制）。
+3. **运动抵扣升级（去“乐跑”化 + BMI 动态心率 + 连续心率校验）**
+   - `POST /api/process-eval/workouts` 新增 `hr_continuous`、`max_hr_gap_seconds`（中断 >30 秒判无效）、`location`（指定运动地点）；自动按学生 BMI 个性化调整心率达标线；`GET /api/process-eval/my-summary` 新增中性字段 `exercise_offset`（保留 `lepao` 兼容）。
+4. **考勤预请假 · 旷课补正 · 扣分配置**
+   - `POST /api/classes/{class_id}/leaves` 新增 `is_pre_leave`、`proof_deadline`；`POST /api/attendance/leaves/{leave_id}/proof` 补传正式假条；假条获批后自动将该日期内已记「旷课」更正为「请假」；`GET /api/classes/{class_id}/attendance-summary` 与 `PUT /api/classes/{class_id}/attendance-rules` 支持按班自定义请假（默认 `-1`）/ 旷课（默认 `-5`）扣分。
+5. **班级配置模板记忆 · 自定义评分表 · 协会分级权限 · 电子章证明 · Word/PDF 题库考试**
+   - `GET /api/classes/{class_id}/qr-payload`（实时入班二维码载荷）；`PUT /api/classes/{class_id}/config`（教学周数默认 18 周、成绩构成与评分表同项目记忆复用）；`POST /api/classes/{class_id}/scoring-table/evaluate`（按上传评分表自动算分）。
+   - `GET / PUT /api/classes/{class_id}/org-roles/{user_id}`（校队/协会 `level1` / `level2` / `member` 授权）；`POST /api/classes/{class_id}/activities` & `GET /api/activities` & `POST /api/activities/{id}/register`（校园活动发布与报名）。
+   - `POST / GET /api/seals`（电子章录入）、`POST /api/activities/{id}/certificates`（一级权限拟稿）、`PUT /api/certificates/{id}/approve`（教师选章盖章签发）、`GET /api/my-certificates`。
+   - `POST /api/classes/{class_id}/quizzes/import`（上传 `.docx` / `.pdf` / `.txt` 自动解析生成题库）、`GET /api/classes/{class_id}/quizzes`、`GET /api/quizzes/{id}?practice=false`、`POST /api/quizzes/{id}/attempts`（限时/限次，`tab_switched: true` 触发强制交卷）。
