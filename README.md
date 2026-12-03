@@ -401,3 +401,35 @@ frontend/
    - `POST /api/classes/{class_id}/quizzes/import`（上传 `.docx` / `.pdf` / `.txt` 自动解析生成题库）、`GET /api/classes/{class_id}/quizzes`、`GET /api/quizzes/{id}?practice=false`、`POST /api/quizzes/{id}/attempts`（限时/限次，`tab_switched: true` 触发强制交卷）。
 6. **证明材料受权预览/下载**
    - `GET /api/files/{category}/{filename}`（需登录；`category` 支持 `certs` / `exemptions` / `leave_proofs` / `seals`）：仅允许本人、对应任课教师或管理员查看下载，非本人学生返回 `403`，响应头附 `Cache-Control: private, no-store`。
+
+---
+
+### 5.8 2026-12-03 PRD P1/P2 平台化全量接口（本地开发就绪）
+
+> 说明：以下 4 大模块后端接口已全部完成并集成在主后端（本地启动后端即可直连联调）。
+
+1. **虚拟小猫养成 · 日常锻炼日历 · `muscle` 积分商城**
+   - `GET /api/pet`（获取我的小猫完整状态：健康度/心情/等级/体态 `fit|tired|weak`/皮肤/小屋装饰/口粮/复活卡/`can_revive`/督促提醒 `reminder`/背包与 `muscle_balance`）。
+   - `GET /api/pet/widget`（网页与 App 全局浮窗小球专用轻量载荷）。
+   - `PUT /api/pet/name`（`{ "name": "闪电橘猫" }` 修改宠物昵称）。
+   - `POST /api/pet/checkin`（`{ "sport": "basketball", "duration_minutes": 30, "calories": 240, "note": "" }` 日常锻炼打卡，每日首次自动发放口粮与 `muscle` 积分并写入日历；虚弱状态下连续打卡满 3 天解锁复活）。
+   - `GET /api/pet/calendar?month=YYYY-MM`（返回当月每日锻炼记录、打卡天数与总时长）。
+   - `POST /api/pet/feed`（`{ "item_id": null }` 使用口粮或背包罐头投喂；虚弱时需先复活）、`POST /api/pet/revive`（连续打卡满 3 天后消耗复活卡满血复苏）、`PUT /api/pet/equip`（`{ "skin_id": "...", "decor_id": "..." }` 切换已解锁皮肤/小屋装饰）、`GET /api/pet/leaderboard?scope=school`。
+   - `GET /api/muscle/wallet`（余额与流水账本；完成 AI 动作分析自动奖励 +10、锻炼打卡 +12/+20、社区发帖 +5、搭子成团 +8）。
+   - `GET /api/mall/items?category=`（内置猫粮/罐头/复活卡/皮肤/小屋装饰/品牌折扣券）、`POST /api/mall/items`（教师/管理员上架商品）、`POST /api/mall/redeem`（`{ "item_id": "...", "quantity": 1 }` 原子扣币扣库存，券类返回 `redeem_code`）、`GET /api/mall/orders`。
+2. **校园墙社区 · 运动小圈子 · 同好推荐**
+   - `POST /api/community/upload-image`（`multipart/form-data` 上传帖子图片，返回 `url: "/api/community/media/..."`）、`GET /api/community/media/{filename}`。
+   - `GET /api/community/posts?school_name=&scope=&sport=&post_type=&circle_id=&keyword=`：默认优先展示本校帖子，并在首屏顶层返回 **`pinned_activity`**（本校最新开放校内活动，用于左上角第一张固定活动卡片）。
+   - `POST /api/community/posts`：支持 `post_type`（`campus_wall` / `general` / `poll` / `flea_market` / `workout_share` / `promo`）、实名/匿名（`is_anonymous`）、多图、标签、投票选项、二手价格、运动数据卡片；内置敏感词过滤并严格执行游客角色权限（普通游客禁发帖评论；毕业生可评论禁发帖；商户仅可发 `promo` 贴并记录 `is_paid`/`is_pinned_paid`；学校主页下仅本校师生可作楼主）。
+   - `GET / DELETE /api/community/posts/{post_id}`、`POST /api/community/posts/{post_id}/like`、`POST /api/community/posts/{post_id}/vote`（`{ "option_idx": 0 }` 防重投）、`POST /api/community/posts/{post_id}/comments`（支持匿名与楼中楼 `parent_id`）、`POST /api/community/posts/{post_id}/report`。
+   - `GET / POST /api/community/circles`（运动小圈子列表与创建）、`POST /api/community/circles/{circle_id}/join`（申请加入）、`PUT /api/community/circles/{circle_id}/members/{target_user_id}`（圈主审批 `approved|rejected`）。
+   - `GET /api/community/recommendations`（基于刷帖/点赞运动标签偏好的同好账号推荐）。
+3. **运动搭子匹配（顺风车式双选 + 自动匹配分 + 场馆联动）**
+   - `GET /api/buddies?sport=&activity_date=&skill_level=`：按同校、同项目、日期、水平、性别偏好与是否已订场地自动计算 `match_score`（0–100）排序推荐。
+   - `POST /api/buddies`：提交寻搭帖（支持传 `booking_id` 自动带出场馆名、场地号与预约时段）。
+   - `GET /api/buddies/{post_id}`、`POST /api/buddies/{post_id}/apply`（发起匹配申请）、`PUT /api/buddies/matches/{match_id}`（`{ "decision": "accepted"|"rejected" }` 发帖人确认即双选成团并各奖 +8 `muscle`）。
+4. **运动场馆图形化预约（影院式选座 + 防超卖 + 签退自动释放空位）**
+   - `GET /api/venues?school_name=&sport=`（默认内置羽毛球馆 2×4 共 8 片场与篮球馆 1×4 共 4 片半场）、`POST /api/venues`（教师/管理员新建本校场馆并按 `map_rows × map_cols` 自动生成坐标场地）。
+   - `GET /api/venues/{venue_id}/slots?date=YYYY-MM-DD`：返回每片场地的图形坐标 `(row_idx, col_idx, court_code)` 及各小时段状态（`available` / `booked` / `checked_in` / `maintenance`）。
+   - `POST /api/venues/{venue_id}/bookings`（`{ "court_id", "booking_date", "start_hour", "end_hour", "payment_method": "mock_pay"|"muscle"|"free" }`）：事务锁严格防超卖（冲突返回 `409`）；成功返回咖啡号式预约号（如 `YM-001`）、核销码 `checkin_code`，并附带 `suggest_find_buddy: true` 与 `buddy_prefill` 直接弹窗联动运动搭子。
+   - `GET /api/venues/my-bookings`、`POST /api/venues/bookings/{booking_id}/check-in`（签到）、`POST /api/venues/bookings/{booking_id}/check-out`（签退后立即释放该场地空位 `slot_released: true`）、`POST /api/venues/bookings/{booking_id}/cancel`（取消释放空位，若用 `muscle` 抵扣则自动原路退还）。
