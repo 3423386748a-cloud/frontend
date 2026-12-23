@@ -1,0 +1,80 @@
+html[data-palette="5"] {
+  --ink: #013a6e;
+  --accent: #087f81;
+  --palette-mid: #0b6c92;
+  --palette-light: #9fe7e3;
+  --palette-stripe: #049b9d;
+  --palette-detail: #e3b5dc;
+  --bg: #edf8f8;
+}
+
+html[data-palette="8"] {
+  --ink: #182e7d;
+  --accent: #5355ae;
+  --palette-mid: #535ab2;
+  --palette-light: #f79f47;
+  --palette-stripe: #ba6868;
+  --palette-detail: #938fdc;
+  --bg: #f3f3fb;
+  --palette-tint: #b3bbf2;
+}
+
+html[data-palette="9"] {
+  --ink: #032139;
+  --accent: #147775;
+  --palette-mid: #269a99;
+  --palette-light: #fbafe3;
+  --palette-stripe: #16c4c3;
+  --palette-detail: #fbafe3;
+  --bg: #eff8f7;
+  --palette-tint: #e0dde4;
+}
+
+html[data-palette] {
+  --text-primary: var(--ink);
+  --text-secondary: color-mix(in srgb, var(--ink) 72%, #555);
+  --text-muted: color-mix(in srgb, var(--ink) 55%, #767676);
+  --accent-dark: var(--ink);
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, white);
+}
+
+.cover-shade {
+  background: linear-gradient(100deg, var(--ink), color-mix(in srgb, var(--ink) 78%, transparent) 40%, color-mix(in srgb, var(--palette-mid) 20%, transparent)),
+              linear-gradient(transparent 50%, color-mix(in srgb, var(--ink) 65%, transparent));
+}
+.cover-kicker, .cover-pin-label { color: white; }
+.cover-pin-dot { background: var(--palette-light); }
+.cover-pin:nth-child(2) .cover-pin-dot { background: var(--palette-detail); }
+.cover-pin:nth-child(3) .cover-pin-dot { background: var(--palette-stripe); }
+.cover-product-peek { background: var(--bg); }
+.peek-stat { border-color: var(--palette-detail); }
+body:not(.cover-active) .site-header { background: color-mix(in srgb, var(--bg) 90%, transparent); }
+#cover-enter, .button.dark, #album-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+#cover-enter:hover, .button.dark:hover, #album-btn:hover { background: var(--ink); }
+
+body:not(.cover-active):has(#upload-page:not([hidden]))::before {
+  background: radial-gradient(circle at 80% 0%, color-mix(in srgb, var(--palette-tint, var(--palette-light)) 32%, white), transparent 45%), var(--bg);
+}
+.upload-main, .coach-card { border-top: 4px solid var(--palette-stripe); }
+.shooting-notes, .coach-card-stats { border-top: 4px solid var(--palette-detail); }
+.sport-grid { background: color-mix(in srgb, var(--palette-detail) 22%, white); }
+.sport-card.is-active .sport-card-name, .upload-drop-icon, .coach-class-row .button { color: var(--accent); }
+.subaction-btn.is-active { background: var(--ink); color: white; }
+.upload-box:not(.dragging), .metric-chip:nth-child(2), .stat-tile:nth-child(2) {
+  background: color-mix(in srgb, var(--palette-light) 36%, white);
+}
+.metric-chip:first-child, .stat-tile:first-child { background: color-mix(in srgb, var(--palette-stripe) 24%, white); }
+.metric-chip:nth-child(3), .stat-tile:nth-child(3) { background: color-mix(in srgb, var(--palette-detail) 27%, white); }
+
+.coach-tab.is-active { color: var(--accent); border-bottom-color: var(--accent); }
+.coach-card-upload {
+  background: linear-gradient(115deg, var(--ink), color-mix(in srgb, var(--palette-mid) 55%, var(--ink)));
+  color: white;
+}
+.coach-card-upload .small.muted { color: var(--palette-tint); }
+.coach-card-upload .button.dark { background: var(--palette-light); color: var(--ink); border-color: transparent; }
+.coach-card-upload .button.dark:hover { background: white; }
