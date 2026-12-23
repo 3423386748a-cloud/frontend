@@ -46,7 +46,14 @@ const text = (id, value) => { $(id).textContent = value; };
 const isLowQuality = report => report.assessment_status === 'retake_recommended' || report.detection_quality?.low_quality;
 const windowText = range => range ? `${seconds(range.start_time)}–${seconds(range.end_time)} · ${range.sample_count} 个有效帧` : '未提供取样片段';
 
+function syncRolePalette() {
+  const role = state.user && state.role;
+  const isTeacher = role === 'coach' || role === 'teacher';
+  document.documentElement.dataset.palette = isTeacher ? '9' : role === 'student' ? '8' : '5';
+}
+
 function showPage(id) {
+  syncRolePalette();
   document.querySelectorAll('.screen').forEach(page => { page.hidden = page.id !== id; });
   document.body.classList.toggle('cover-active',id==='cover-page');
   $('recent-analysis').hidden = id !== 'upload-page' || !!state.user || !state.recent;
@@ -865,6 +872,7 @@ async function loadAccount() {
     state.user=data.username || null; state.role=data.role || 'student';
   }
   catch { state.user=null; state.role='student'; }
+  syncRolePalette();
   text('account-name',state.user || '未登录');$('account-open').hidden=!!state.user;$('account-logout').hidden=!state.user;$('classes-open').hidden=!state.user;
   resetClassroom();
   $('classes-open').hidden=!state.user;$('history-open').hidden=!state.user;
